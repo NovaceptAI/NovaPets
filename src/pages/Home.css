@@ -58,6 +58,46 @@
   animation-delay: 0.4s;
 }
 
+.button-with-pet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pet-beside-btn {
+  width: 80px;
+  height: auto;
+  object-fit: contain;
+  animation: gentleBounce 3s ease-in-out infinite;
+}
+
+.pet-left {
+  order: -1;
+}
+
+.pet-right {
+  position: relative;
+}
+
+.pet-right-1 {
+  animation-delay: 0.2s;
+}
+
+.pet-right-2 {
+  animation-delay: 0.6s;
+  margin-left: -0.5rem;
+}
+
+@keyframes gentleBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 /* Coming Soon Section */
 .coming-soon-section {
   margin-top: 2.5rem;
@@ -803,6 +843,180 @@
   z-index: 1;
 }
 
+/* Animated Pets - 3D Movement Effects */
+.pet-img {
+  position: absolute;
+  width: min(180px, 20vw);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+/* Run across animation - dog running from left to right */
+.pet-img.run-across {
+  left: -200px;
+  top: 60%;
+  opacity: 0;
+}
+
+.pet-img.run-across.animate {
+  animation: runAcross 4s ease-in-out forwards;
+}
+
+@keyframes runAcross {
+  0% {
+    left: -200px;
+    opacity: 0;
+    transform: scaleX(1) rotateY(0deg);
+  }
+  10% {
+    opacity: 0.6;
+  }
+  50% {
+    left: 50%;
+    opacity: 0.6;
+    transform: scaleX(1) rotateY(10deg) translateZ(20px);
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    left: calc(100% + 200px);
+    opacity: 0;
+    transform: scaleX(1) rotateY(0deg);
+  }
+}
+
+/* Bounce jump animation - dog jumping up and down */
+.pet-img.bounce-jump {
+  left: 20%;
+  bottom: -200px;
+  opacity: 0;
+}
+
+.pet-img.bounce-jump.animate {
+  animation: bounceJump 3.5s ease-out forwards;
+}
+
+@keyframes bounceJump {
+  0% {
+    bottom: -200px;
+    opacity: 0;
+    transform: scale(1) rotateZ(0deg);
+  }
+  15% {
+    opacity: 0.65;
+  }
+  30% {
+    bottom: 60%;
+    transform: scale(1.1) rotateZ(-10deg) translateZ(30px);
+  }
+  50% {
+    bottom: 30%;
+    transform: scale(0.95) rotateZ(5deg) translateZ(15px);
+  }
+  70% {
+    bottom: 55%;
+    opacity: 0.65;
+    transform: scale(1.05) rotateZ(-5deg) translateZ(25px);
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    bottom: -200px;
+    opacity: 0;
+    transform: scale(1) rotateZ(0deg);
+  }
+}
+
+/* Pounce animation - cat pouncing from corner */
+.pet-img.pounce {
+  right: -150px;
+  top: -150px;
+  opacity: 0;
+}
+
+.pet-img.pounce.animate {
+  animation: pounce 3s ease-in-out forwards;
+}
+
+@keyframes pounce {
+  0% {
+    right: -150px;
+    top: -150px;
+    opacity: 0;
+    transform: scale(0.8) rotate(-20deg) translateZ(0);
+  }
+  20% {
+    opacity: 0.65;
+  }
+  40% {
+    right: 35%;
+    top: 45%;
+    transform: scale(1.15) rotate(5deg) translateZ(40px);
+  }
+  60% {
+    right: 25%;
+    top: 55%;
+    opacity: 0.65;
+    transform: scale(1) rotate(-3deg) translateZ(30px);
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    right: 10%;
+    top: 100%;
+    opacity: 0;
+    transform: scale(0.9) rotate(10deg) translateZ(0);
+  }
+}
+
+/* Tumble animation - cat tumbling across */
+.pet-img.tumble {
+  left: calc(100% + 150px);
+  top: 25%;
+  opacity: 0;
+}
+
+.pet-img.tumble.animate {
+  animation: tumble 3.8s ease-in-out forwards;
+}
+
+@keyframes tumble {
+  0% {
+    left: calc(100% + 150px);
+    opacity: 0;
+    transform: rotate(0deg) scale(1) translateZ(0);
+  }
+  15% {
+    opacity: 0.6;
+  }
+  25% {
+    transform: rotate(-90deg) scale(0.95) translateZ(20px);
+  }
+  50% {
+    left: 50%;
+    transform: rotate(-180deg) scale(1.1) translateZ(35px);
+    opacity: 0.65;
+  }
+  75% {
+    transform: rotate(-270deg) scale(0.95) translateZ(20px);
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    left: -150px;
+    opacity: 0;
+    transform: rotate(-360deg) scale(1) translateZ(0);
+  }
+}
+
 .hero-headline {
   font-size: clamp(2.5rem, 6vw, 4.5rem);
   color: var(--muted-brown);
@@ -1149,6 +1363,23 @@
   .hero-buttons .btn,
   .cta-buttons .btn {
     width: 100%;
+  }
+
+  .button-with-pet {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pet-beside-btn {
+    width: 60px;
+  }
+
+  .pet-left {
+    order: 0;
+  }
+
+  .pet-right-2 {
+    margin-left: 0;
   }
 }
 

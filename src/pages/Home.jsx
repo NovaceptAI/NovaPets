@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import './Home.css';
+import cat1 from '../assets/images/cat1.png';
+import dog1 from '../assets/images/dog1.png';
+import dog2 from '../assets/images/dog2.png';
 
 function Home() {
   useEffect(() => {
@@ -160,8 +163,15 @@ function Home() {
               Fresh, home-cooked meals for pets in South Delhi. Made daily.
             </p>
             <div className="hero-buttons fade-in">
-              <Link to="/make-your-meal" className="btn btn-primary">Build Your Pet's Meal</Link>
-              <a href="#belief-section" className="btn btn-secondary">Why We Don't Store Food</a>
+              <div className="button-with-pet">
+                <img src={cat1} alt="" className="pet-beside-btn pet-left" />
+                <Link to="/make-your-meal" className="btn btn-primary">Build Your Pet's Meal</Link>
+              </div>
+              <div className="button-with-pet">
+                <a href="#belief-section" className="btn btn-secondary">Why We Don't Store Food</a>
+                <img src={dog1} alt="" className="pet-beside-btn pet-right pet-right-1" />
+                <img src={dog2} alt="" className="pet-beside-btn pet-right pet-right-2" />
+              </div>
             </div>
           </div>
         </div>
