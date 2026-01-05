@@ -1,0 +1,144 @@
+.stories-hero {
+  background: linear-gradient(135deg, var(--soft-yellow) 0%, var(--pastel-mustard) 100%);
+  padding: 4rem 0 3rem;
+}
+
+.stories-hero h1 {
+  color: var(--muted-brown);
+}
+
+.stories-intro {
+  padding: 3rem 0;
+  background-color: var(--cream-white);
+}
+
+.intro-card {
+  padding: 2.5rem;
+}
+
+.intro-card p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--charcoal-text);
+  margin-bottom: 1rem;
+}
+
+.intro-card p:last-child {
+  margin-bottom: 0;
+}
+
+.stories-list {
+  padding: 4rem 0;
+  background-color: white;
+}
+
+.story-card {
+  margin-bottom: 3rem;
+  padding: 3rem;
+}
+
+.story-card:last-child {
+  margin-bottom: 0;
+}
+
+.story-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--butter-yellow);
+}
+
+.story-header h2 {
+  color: var(--muted-brown);
+  margin-bottom: 0.5rem;
+}
+
+.story-subtitle {
+  font-size: 1.25rem;
+  color: var(--warm-grey);
+  font-style: italic;
+  margin: 0;
+}
+
+.story-content {
+  display: grid;
+  gap: 2rem;
+}
+
+.story-phase {
+  background-color: var(--butter-yellow);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--pastel-mustard);
+}
+
+.story-phase h3 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+}
+
+.story-phase p {
+  color: var(--charcoal-text);
+  line-height: 1.8;
+  margin: 0;
+}
+
+.story-lesson {
+  text-align: center;
+  padding: 1.5rem;
+  background-color: var(--warm-beige);
+  border-radius: var(--radius-md);
+  margin-top: 1rem;
+}
+
+.story-lesson p {
+  color: var(--muted-brown);
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.story-lesson em {
+  font-style: italic;
+}
+
+.stories-outro {
+  padding: 4rem 0;
+  background-color: var(--warm-beige);
+}
+
+.outro-card {
+  padding: 3rem;
+}
+
+.outro-card h2 {
+  color: var(--muted-brown);
+  margin-bottom: 1.5rem;
+}
+
+.outro-card p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--charcoal-text);
+  margin-bottom: 1.5rem;
+}
+
+.outro-card p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .story-card {
+    padding: 2rem;
+  }
+
+  .story-phase {
+    padding: 1.5rem;
+  }
+
+  .intro-card,
+  .outro-card {
+    padding: 2rem;
+  }
+}

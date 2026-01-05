@@ -1,0 +1,65 @@
+{
+  "tiers": {
+    "S": { "label": "Small", "min_protein_raw_g": 50, "max_protein_raw_g": 150 },
+    "M": { "label": "Medium", "min_protein_raw_g": 151, "max_protein_raw_g": 250 },
+    "L": { "label": "Large", "min_protein_raw_g": 251, "max_protein_raw_g": 500 }
+  },
+
+  "limits": {
+    "protein": {
+      "min_g": 50,
+      "max_g": 500,
+      "step_g": 10,
+      "preset_buttons_g": [100, 150, 200, 250, 300, 400, 500],
+      "max_per_plate_message": "Max 500g protein per plate. For more, please add another plate."
+    },
+
+    "base": {
+      "rice_white_raw_g": { "min": 0, "max": 100, "default": 40 },
+      "rice_brown_raw_g": { "min": 0, "max": 100, "default": 40 }
+    },
+
+    "vegetables": {
+      "total_veg_raw_g": { "min": 0, "max": 200, "default": 75 },
+      "per_item_raw_g": { "min": 0, "max": 150 },
+      "max_selected_items": 2
+    },
+
+    "fruits": {
+      "enabled": true,
+      "total_fruit_raw_g": { "min": 0, "max": 20, "default": 0 },
+      "per_item_raw_g": { "min": 0, "max": 15 },
+      "max_selected_items": 1,
+      "ui_note": "Fruits are added in very small quantities only (optional)."
+    },
+
+    "eggs": {
+      "egg_whole_max_g": 120,
+      "egg_white_max_g": 150,
+      "max_eggs_as_addon_only": true
+    },
+
+    "broth": {
+      "free": true,
+      "allowed_ml": [0, 100, 200],
+      "max_ml": 200
+    },
+
+    "butter": {
+      "enabled": true,
+      "max_g": 5,
+      "default_g": 0
+    }
+  },
+
+  "pricing_guardrails": {
+    "pricing_mode": "variable_by_protein_grams",
+    "base_rate_per_100g_protein": 120,
+    "round_to_nearest": 10
+  },
+
+  "ui_messages": {
+    "invalid_protein": "Choose protein between 50g and 500g per plate.",
+    "max_plate": "Max 500g protein per plate. Add another plate for more."
+  }
+}

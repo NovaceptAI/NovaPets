@@ -1,0 +1,148 @@
+.about-hero {
+  background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
+  padding: 4rem 0 3rem;
+}
+
+.about-hero h1 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+}
+
+.subtitle {
+  font-size: 1.25rem;
+  color: var(--charcoal-text);
+  font-style: italic;
+}
+
+.about-story {
+  padding: 4rem 0;
+  background-color: var(--cream-white);
+}
+
+.story-content h2 {
+  color: var(--muted-brown);
+  margin-bottom: 1.5rem;
+}
+
+.story-content p {
+  font-size: 1.125rem;
+  line-height: 1.9;
+  margin-bottom: 1.5rem;
+}
+
+.story-content em {
+  color: var(--muted-brown);
+  font-weight: 500;
+}
+
+.philosophy {
+  background-color: var(--warm-beige);
+  padding: 4rem 0;
+}
+
+.philosophy h2 {
+  color: var(--muted-brown);
+}
+
+.philosophy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.philosophy-card {
+  text-align: center;
+  padding: 2rem;
+}
+
+.philosophy-card h3 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+.philosophy-card p {
+  color: var(--charcoal-text);
+  line-height: 1.7;
+}
+
+.about-team {
+  padding: 4rem 0;
+  background-color: var(--cream-white);
+}
+
+.team-content {
+  padding: 3rem;
+  text-align: center;
+}
+
+.team-content h2 {
+  color: var(--muted-brown);
+  margin-bottom: 1.5rem;
+}
+
+.team-content p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.team-content em {
+  font-size: 1.2rem;
+  color: var(--muted-brown);
+  display: block;
+  margin-top: 2rem;
+}
+
+.values {
+  padding: 4rem 0;
+  background-color: white;
+}
+
+.values h2 {
+  color: var(--muted-brown);
+}
+
+.values-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.value-item {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.value-icon {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.value-text h3 {
+  color: var(--muted-brown);
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+}
+
+.value-text p {
+  color: var(--charcoal-text);
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .philosophy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .values-list {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .team-content {
+    padding: 2rem;
+  }
+}

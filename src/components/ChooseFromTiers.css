@@ -1,0 +1,462 @@
+/* Choose From Tiers Component Styles */
+
+.choose-from-tiers {
+  padding: 3rem 0;
+  background-color: var(--bg-light);
+}
+
+.tiers-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.tiers-header h2 {
+  font-size: 2rem;
+  color: var(--text-dark);
+  margin-bottom: 0.75rem;
+}
+
+.tiers-header p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+/* Tier Cards Grid */
+.tier-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.tier-card {
+  background-color: white;
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.tier-card:hover {
+  border-color: var(--olive-accent);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.tier-emoji {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.tier-card h3 {
+  font-size: 1.5rem;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+}
+
+.tier-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.tier-portions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: var(--bg-light);
+  border-radius: var(--radius-sm);
+}
+
+.portion-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.portion-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.portion-value {
+  font-size: 1rem;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.tier-price {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.price-from {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.price-amount {
+  font-size: 2rem;
+  color: var(--olive-accent);
+  font-weight: 700;
+}
+
+.tier-select-btn {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  background-color: var(--olive-accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.tier-select-btn:hover {
+  background-color: var(--olive-dark);
+}
+
+/* Tier Customization View */
+.tier-customization {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.customization-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.back-btn {
+  padding: 0.6rem 1.25rem;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.back-btn:hover {
+  border-color: var(--olive-accent);
+  background-color: white;
+}
+
+.customization-header h3 {
+  font-size: 1.75rem;
+  color: var(--text-dark);
+  margin: 0;
+}
+
+.customization-container {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+/* Customization Form - Left */
+.customization-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.custom-section {
+  background-color: white;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.custom-section h4 {
+  font-size: 1.1rem;
+  color: var(--text-dark);
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.portions-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.portions-list li {
+  padding: 0.5rem 0;
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}
+
+.protein-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background-color: white;
+  color: var(--text-dark);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.protein-select:focus {
+  outline: none;
+  border-color: var(--olive-accent);
+}
+
+/* Topper Section (reused from MakeYourMeal) */
+.topper-section {
+  margin-bottom: 1rem;
+}
+
+.topper-section:last-child {
+  margin-bottom: 0;
+}
+
+.topper-label {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.topper-options {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.topper-btn {
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background-color: white;
+  color: var(--text-dark);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: var(--transition-smooth);
+}
+
+.topper-btn:hover {
+  border-color: var(--olive-accent);
+  background-color: rgba(160, 142, 87, 0.05);
+}
+
+.topper-btn.active {
+  border-color: var(--olive-accent);
+  background-color: var(--olive-accent);
+  color: white;
+}
+
+.topper-checkbox {
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
+
+/* Tier Summary - Right */
+.tier-summary {
+  position: sticky;
+  top: 20px;
+}
+
+.summary-card {
+  background-color: white;
+  border: 2px solid var(--olive-accent);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.summary-card h4 {
+  margin: 0 0 1.5rem 0;
+  font-size: 1.4rem;
+  color: var(--text-dark);
+  text-align: center;
+}
+
+.summary-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.summary-section:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.summary-section h5 {
+  font-size: 1rem;
+  color: var(--text-dark);
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.ingredients-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ingredients-list li {
+  padding: 0.5rem 0;
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}
+
+.macros-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 0.75rem;
+}
+
+.macros-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.macro-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background-color: var(--bg-light);
+  border-radius: var(--radius-sm);
+}
+
+.macro-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.macro-value {
+  font-size: 1.1rem;
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
+.price-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  justify-content: center;
+}
+
+.price-amount {
+  font-size: 2rem;
+  color: var(--olive-accent);
+  font-weight: 700;
+}
+
+.price-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.order-btn {
+  width: 100%;
+  padding: 1rem;
+  background-color: var(--olive-accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.order-btn:hover {
+  background-color: var(--olive-dark);
+  transform: translateY(-1px);
+}
+
+/* Success Message */
+.success-message {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: #4caf50;
+  color: white;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-weight: 500;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+}
+
+.empty-state p {
+  font-size: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 968px) {
+  .customization-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .tier-summary {
+    position: static;
+  }
+
+  .tier-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .tier-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customization-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topper-options {
+    flex-direction: column;
+  }
+
+  .topper-btn {
+    width: 100%;
+  }
+}

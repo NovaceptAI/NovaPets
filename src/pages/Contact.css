@@ -1,0 +1,164 @@
+.contact-hero {
+  background: linear-gradient(135deg, var(--soft-yellow) 0%, var(--pastel-mustard) 100%);
+  padding: 4rem 0 3rem;
+}
+
+.contact-hero h1 {
+  color: var(--muted-brown);
+}
+
+.contact-main {
+  padding: 4rem 0;
+  background-color: var(--cream-white);
+}
+
+.contact-content {
+  display: grid;
+  gap: 3rem;
+}
+
+.contact-intro {
+  padding: 2.5rem;
+}
+
+.contact-intro p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--charcoal-text);
+  margin-bottom: 1rem;
+}
+
+.contact-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.contact-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.contact-method {
+  padding: 2.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.method-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.contact-method h3 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.contact-method p {
+  color: var(--charcoal-text);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.contact-method .btn {
+  margin-bottom: 1rem;
+}
+
+.contact-note {
+  font-size: 0.95rem;
+  color: var(--warm-grey);
+  font-style: italic;
+  margin-bottom: 0;
+}
+
+.location-text {
+  background-color: var(--butter-yellow);
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--charcoal-text);
+}
+
+.location-text strong {
+  color: var(--muted-brown);
+}
+
+.contact-faq {
+  padding: 4rem 0;
+  background-color: white;
+}
+
+.contact-faq h2 {
+  color: var(--muted-brown);
+}
+
+.faq-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.faq-item {
+  padding: 2rem;
+}
+
+.faq-item h3 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+.faq-item p {
+  color: var(--charcoal-text);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.contact-outro {
+  padding: 4rem 0;
+  background-color: var(--warm-beige);
+}
+
+.outro-card {
+  padding: 3rem;
+}
+
+.outro-card h2 {
+  color: var(--muted-brown);
+  margin-bottom: 1.5rem;
+}
+
+.outro-card p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--charcoal-text);
+  margin-bottom: 1.5rem;
+}
+
+.outro-card p:last-child {
+  margin-bottom: 0;
+}
+
+.outro-card em {
+  color: var(--muted-brown);
+  font-size: 1.2rem;
+  font-weight: 500;
+  display: block;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .contact-methods {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-method,
+  .contact-intro,
+  .faq-item,
+  .outro-card {
+    padding: 2rem;
+  }
+}

@@ -1,0 +1,145 @@
+.founder-hero {
+  background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
+  padding: 4rem 0 3rem;
+}
+
+.founder-hero h1 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+}
+
+.founder-story {
+  padding: 4rem 0;
+  background-color: var(--cream-white);
+}
+
+.founder-content {
+  padding: 3rem;
+}
+
+.founder-intro {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.founder-image-placeholder {
+  background: linear-gradient(135deg, var(--butter-yellow), var(--soft-yellow));
+  border-radius: var(--radius-lg);
+  aspect-ratio: 3/4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.placeholder-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.placeholder-text {
+  color: var(--muted-brown);
+  font-size: 0.9rem;
+  text-align: center;
+  font-style: italic;
+}
+
+.founder-text h2,
+.founder-journey h2 {
+  color: var(--muted-brown);
+  margin-bottom: 1.5rem;
+}
+
+.founder-text p,
+.founder-journey p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+  color: var(--charcoal-text);
+}
+
+.founder-journey {
+  border-top: 2px solid var(--warm-beige);
+  padding-top: 2.5rem;
+}
+
+.founder-philosophy {
+  padding: 4rem 0;
+  background-color: var(--warm-beige);
+}
+
+.philosophy-content {
+  padding: 3rem;
+}
+
+.philosophy-content h2 {
+  color: var(--muted-brown);
+  margin-bottom: 2.5rem;
+}
+
+.beliefs-list {
+  display: grid;
+  gap: 2rem;
+}
+
+.belief-item {
+  background-color: white;
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--soft-shadow);
+}
+
+.belief-item h3 {
+  color: var(--muted-brown);
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+.belief-item p {
+  color: var(--charcoal-text);
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+.founder-commitment {
+  padding: 4rem 0;
+  background-color: var(--cream-white);
+}
+
+.commitment-content h2 {
+  color: var(--muted-brown);
+  margin-bottom: 2rem;
+}
+
+.commitment-content p {
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--charcoal-text);
+  margin-bottom: 1.5rem;
+}
+
+.founder-signature {
+  font-style: italic;
+  color: var(--muted-brown);
+  font-weight: 500;
+  margin-top: 2.5rem;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+  .founder-intro {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .founder-content {
+    padding: 2rem;
+  }
+
+  .philosophy-content {
+    padding: 2rem;
+  }
+}
