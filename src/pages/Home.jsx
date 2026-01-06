@@ -39,30 +39,34 @@ function Home() {
       img.src = src;
     });
 
-    // Position presets for ingredients (scattered around)
+    // Position presets for ingredients (more positions for fuller background)
     const positions = [
-      { x: '10%', y: '15%', rotation: -15, size: 0.8 },
-      { x: '85%', y: '20%', rotation: 20, size: 0.7 },
-      { x: '15%', y: '75%', rotation: 10, size: 0.9 },
-      { x: '80%', y: '70%', rotation: -20, size: 0.75 },
-      { x: '50%', y: '25%', rotation: 5, size: 0.85 },
-      { x: '25%', y: '45%', rotation: -10, size: 0.8 },
-      { x: '70%', y: '50%', rotation: 15, size: 0.7 },
-      { x: '40%', y: '80%', rotation: -5, size: 0.85 }
+      { x: '10%', y: '15%', rotation: -15, size: 0.75 },
+      { x: '88%', y: '18%', rotation: 20, size: 0.65 },
+      { x: '12%', y: '78%', rotation: 10, size: 0.8 },
+      { x: '82%', y: '72%', rotation: -20, size: 0.7 },
+      { x: '50%', y: '22%', rotation: 5, size: 0.75 },
+      { x: '22%', y: '42%', rotation: -10, size: 0.75 },
+      { x: '72%', y: '48%', rotation: 15, size: 0.65 },
+      { x: '35%', y: '82%', rotation: -5, size: 0.8 },
+      { x: '62%', y: '58%', rotation: 12, size: 0.7 }
     ];
 
     let activeImages = [];
     let timeouts = [];
     let isCancelled = false;
 
-    const createIngredient = (imageSrc, position, delay) => {
+    const addIngredient = (index) => {
+      if (isCancelled || index >= ingredientImages.length) return;
+
       const timeoutId = setTimeout(() => {
         if (isCancelled) return;
 
         const img = document.createElement('img');
-        img.src = imageSrc;
-        img.className = 'ingredient-img scattered';
+        img.src = ingredientImages[index];
+        img.className = 'ingredient-img scattered permanent';
         img.alt = '';
+        const position = positions[index % positions.length];
         img.style.left = position.x;
         img.style.top = position.y;
         img.style.transform = `translate(-50%, -50%) rotate(${position.rotation}deg) scale(${position.size})`;
@@ -70,67 +74,26 @@ function Home() {
         layer.appendChild(img);
         activeImages.push(img);
 
-        console.log('Added ingredient:', imageSrc);
+        console.log('Added ingredient:', img.src, 'at position', index + 1);
 
         // Fade in
-        const fadeInTimeout = setTimeout(() => {
+        setTimeout(() => {
           if (!isCancelled) {
             img.classList.add('show');
           }
         }, 50);
-        timeouts.push(fadeInTimeout);
 
-        // Fade out after hold time
-        const fadeOutTimeout = setTimeout(() => {
-          if (!isCancelled) {
-            img.classList.remove('show');
-            
-            // Remove from DOM after fade out
-            const removeTimeout = setTimeout(() => {
-              if (layer.contains(img)) {
-                layer.removeChild(img);
-              }
-              activeImages = activeImages.filter(i => i !== img);
-            }, 1200);
-            timeouts.push(removeTimeout);
-          }
-        }, delay + 4000);
-        timeouts.push(fadeOutTimeout);
-      }, delay);
+        // Add next ingredient after delay
+        if (index + 1 < ingredientImages.length) {
+          addIngredient(index + 1);
+        }
+      }, 800); // Stagger appearance by 800ms
       
       timeouts.push(timeoutId);
     };
 
-    let cycleIndex = 0;
-    let lastPositionIndex = -1;
-
-    const cycleIngredients = () => {
-      if (isCancelled) return;
-
-      // Pick random position different from last one
-      let positionIndex;
-      do {
-        positionIndex = Math.floor(Math.random() * positions.length);
-      } while (positionIndex === lastPositionIndex && positions.length > 1);
-      
-      lastPositionIndex = positionIndex;
-      const position = positions[positionIndex];
-      const imageSrc = ingredientImages[cycleIndex % ingredientImages.length];
-      
-      createIngredient(imageSrc, position, 100);
-      
-      cycleIndex++;
-      
-      // Schedule next ingredient
-      const nextTimeout = setTimeout(cycleIngredients, 1800);
-      timeouts.push(nextTimeout);
-    };
-
-    // Start the cycle after initial delay
-    const mainTimeout = setTimeout(() => {
-      cycleIngredients();
-    }, 500);
-    timeouts.push(mainTimeout);
+    // Start adding ingredients from index 0
+    addIngredient(0);
 
     // Cleanup
     return () => {
@@ -160,7 +123,7 @@ function Home() {
               So we started cooking.
             </p>
             <p className="hero-supporting fade-in">
-              Fresh, home-cooked meals for pets in South Delhi. Made daily.
+              Fresh, home-cooked meals for pets in Delhi. Made daily.
             </p>
             <div className="hero-buttons fade-in">
               <div className="button-with-pet">
@@ -169,8 +132,9 @@ function Home() {
               </div>
               <div className="button-with-pet">
                 <a href="#belief-section" className="btn btn-secondary">Why We Don't Store Food</a>
-                <img src={dog1} alt="" className="pet-beside-btn pet-right pet-right-1" />
-                <img src={dog2} alt="" className="pet-beside-btn pet-right pet-right-2" />
+                <div className="pets-group">
+                  <img src={dog1} alt="" className="pet-beside-btn pet-right pet-right-1" />
+                </div>
               </div>
             </div>
           </div>

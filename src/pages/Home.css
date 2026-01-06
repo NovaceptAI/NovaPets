@@ -13,6 +13,13 @@
   max-width: 800px;
   margin: 0 auto;
   text-align: center;
+  position: relative;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  padding: 3rem 2rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .hero-badge {
@@ -63,6 +70,12 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.pets-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .pet-beside-btn {
@@ -824,9 +837,14 @@
 
 /* Scattered ingredients - different sizes and positions */
 .ingredient-img.scattered {
-  max-width: min(320px, 25vw);
-  max-height: min(320px, 25vh);
+  max-width: min(310px, 25vw);
+  max-height: min(310px, 25vh);
   transform-origin: center;
+}
+
+/* Permanent ingredients that stay on page */
+.ingredient-img.permanent.show {
+  opacity: 0.18;
 }
 
 .ingredient-img.show {
@@ -1025,6 +1043,8 @@
   font-weight: 700;
   position: relative;
   z-index: 1;
+  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 
+               0 0 20px rgba(255, 255, 255, 0.6);
 }
 
 .hero-subheadline {
@@ -1033,12 +1053,14 @@
   margin-bottom: 1.5rem;
   line-height: 1.4;
   font-weight: 500;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
 }
 
 .hero-supporting {
   font-size: 1.125rem;
   color: var(--warm-grey);
   margin-bottom: 2.5rem;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
 }
 
 .hero-buttons {
@@ -1313,6 +1335,19 @@
     min-height: auto;
   }
 
+  /* Mobile: smaller gradient text container */
+  .hero-content {
+    max-width: 700px;
+    background: linear-gradient(135deg, 
+      rgba(250, 248, 245, 0.85) 0%, 
+      rgba(245, 243, 240, 0.80) 50%, 
+      rgba(240, 238, 235, 0.85) 100%);
+    padding: 2.5rem 1.75rem;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(139, 115, 85, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
   /* Reduce ingredient opacity and size on mobile */
   .ingredient-img.scattered {
     max-width: min(200px, 35vw);
@@ -1320,7 +1355,7 @@
   }
 
   .ingredient-img.show {
-    opacity: 0.40;
+    opacity: 0.15;
   }
 
   .drivers-grid,
@@ -1354,28 +1389,72 @@
 }
 
 @media (max-width: 480px) {
-  .hero-buttons,
+  .hero-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+
   .cta-buttons {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .hero-buttons .btn,
-  .cta-buttons .btn {
-    width: 100%;
+  /* All pets appear first in grid - in one row side by side */
+  .button-with-pet:first-child {
+    display: contents;
   }
 
-  .button-with-pet {
-    flex-direction: column;
-    gap: 0.5rem;
+  .button-with-pet:last-child {
+    display: contents;
   }
 
-  .pet-beside-btn {
-    width: 60px;
+  /* Wrapper for all pets in row 1 */
+  .pet-left,
+  .pets-group {
+    grid-row: 1;
   }
 
   .pet-left {
-    order: 0;
+    grid-column: 1 / 2;
+    width: 55px;
+    justify-self: end;
+    margin-right: 0.5rem;
+  }
+
+  .pets-group {
+    grid-column: 2 / 3;
+    display: flex;
+    gap: 0.5rem;
+    justify-self: start;
+    margin-left: 0.5rem;
+  }
+
+  /* Make grid 2 columns for row 1 only */
+  .hero-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pet-beside-btn {
+    width: 55px;
+  }
+
+  .button-with-pet:first-child .btn {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .button-with-pet:last-child .btn {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .hero-buttons .btn {
+    width: 100%;
+    margin: 0;
   }
 
   .pet-right-2 {
