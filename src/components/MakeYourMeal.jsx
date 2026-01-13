@@ -5,8 +5,8 @@ import './MakeYourMeal.css';
 
 function MakeYourMeal({ onOrderClick }) {
   const [selections, setSelections] = useState({
-    protein: { type: '', grams: 0 },
-    base: { type: '', grams: 0 },
+    proteins: [],
+    base: { type: 'rice_white', grams: 100 },
     vegetables: [],
     toppers: { broth_ml: 0, butter: false }
   });
@@ -17,7 +17,7 @@ function MakeYourMeal({ onOrderClick }) {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   // Quick buttons for protein grams
-  const proteinQuickButtons = [100, 150, 200, 250, 300, 400, 500];
+  const proteinQuickButtons = [50, 100, 150, 200, 250, 300, 400, 500];
 
   // Recalculate macros and price whenever selections change
   useEffect(() => {
@@ -27,13 +27,13 @@ function MakeYourMeal({ onOrderClick }) {
     const proteinTier = classifyProteinTier(calculatedMacros.protein_g);
     setTier(proteinTier);
 
-    // Calculate total vegetable grams
     const totalVegGrams = selections.vegetables.reduce((sum, veg) => sum + veg.grams, 0);
-
-    // Calculate price using new variable pricing
+    const totalProteinGrams = selections.proteins.reduce((sum, p) => sum + p.grams, 0);
+    const firstProteinType = selections.proteins.length > 0 ? selections.proteins[0].type : '';
+    
     const price = calculatePrice(
-      selections.protein.type,
-      selections.protein.grams,
+      firstProteinType,
+      totalProteinGrams,
       selections.toppers,
       selections.base.grams,
       totalVegGrams
@@ -41,94 +41,95 @@ function MakeYourMeal({ onOrderClick }) {
     setTotalPrice(price);
   }, [selections]);
 
-  // Update protein selection
-  const handleProteinChange = (type) => {
-    setSelections(prev => ({
-      ...prev,
-      protein: { ...prev.protein, type }
+  const handleProteinAdd = (type) => {
+    if (selections.proteins.length >= 4) return;
+    // For eggs, initialize with count (number of eggs), otherwise use grams
+    const isEgg = type.includes('egg');
+    setSelections(prev => ({ 
+      ...prev, 
+      proteins: [...prev.proteins, { 
+        type, 
+        grams: isEgg ? 0 : 200,
+        count: isEgg ? 2 : undefined // 2 eggs as default
+      }] 
     }));
   };
 
-  const handleProteinGrams = (grams) => {
+  const handleProteinRemove = (index) => {
+    setSelections(prev => ({ ...prev, proteins: prev.proteins.filter((_, i) => i !== index) }));
+  };
+
+  const handleProteinGrams = (index, grams) => {
+    const gramsNum = parseInt(grams) || 0;
+    const limitedGrams = Math.min(gramsNum, 500);
     setSelections(prev => ({
       ...prev,
-      protein: { ...prev.protein, grams: parseInt(grams) || 0 }
+      proteins: prev.proteins.map((protein, i) => i === index ? { ...protein, grams: limitedGrams } : protein)
     }));
   };
 
-  // Update base selection
-  const handleBaseChange = (type) => {
+  const handleProteinCount = (index, count) => {
+    const countNum = parseInt(count) || 0;
+    const limitedCount = Math.min(countNum, 10); // max 10 eggs
+    const gramsFromCount = limitedCount * 50; // 1 egg ≈ 50g
     setSelections(prev => ({
       ...prev,
-      base: { ...prev.base, type }
-    }));
-  };
-
-  const handleBaseGrams = (grams) => {
-    setSelections(prev => ({
-      ...prev,
-      base: { ...prev.base, grams: parseInt(grams) || 0 }
-    }));
-  };
-
-  // Update vegetable selection
-  const handleVegAdd = (type) => {
-    setSelections(prev => ({
-      ...prev,
-      vegetables: [...prev.vegetables, { type, grams: 0 }]
-    }));
-  };
-
-  const handleVegRemove = (index) => {
-    setSelections(prev => ({
-      ...prev,
-      vegetables: prev.vegetables.filter((_, i) => i !== index)
-    }));
-  };
-
-  const handleVegGrams = (index, grams) => {
-    setSelections(prev => ({
-      ...prev,
-      vegetables: prev.vegetables.map((veg, i) =>
-        i === index ? { ...veg, grams: parseInt(grams) || 0 } : veg
+      proteins: prev.proteins.map((protein, i) => 
+        i === index ? { ...protein, count: limitedCount, grams: gramsFromCount } : protein
       )
     }));
   };
 
-  // Update toppers
-  const handleBrothChange = (ml) => {
+  const handleBaseChange = (type) => {
+    setSelections(prev => ({ ...prev, base: { ...prev.base, type } }));
+  };
+
+  const handleBaseGrams = (grams) => {
+    const gramsNum = parseInt(grams) || 0;
+    const limitedGrams = Math.min(gramsNum, 500);
+    setSelections(prev => ({ ...prev, base: { ...prev.base, grams: limitedGrams } }));
+  };
+
+  const handleVegAdd = (type) => {
+    setSelections(prev => ({ ...prev, vegetables: [...prev.vegetables, { type, grams: 0 }] }));
+  };
+
+  const handleVegRemove = (index) => {
+    setSelections(prev => ({ ...prev, vegetables: prev.vegetables.filter((_, i) => i !== index) }));
+  };
+
+  const handleVegGrams = (index, grams) => {
+    const gramsNum = parseInt(grams) || 0;
+    const limitedGrams = Math.min(gramsNum, 500);
     setSelections(prev => ({
       ...prev,
-      toppers: { ...prev.toppers, broth_ml: ml }
+      vegetables: prev.vegetables.map((veg, i) => i === index ? { ...veg, grams: limitedGrams } : veg)
     }));
+  };
+
+  const handleBrothChange = (ml) => {
+    setSelections(prev => ({ ...prev, toppers: { ...prev.toppers, broth_ml: ml } }));
   };
 
   const handleButterToggle = () => {
-    setSelections(prev => ({
-      ...prev,
-      toppers: { ...prev.toppers, butter: !prev.toppers.butter }
-    }));
+    setSelections(prev => ({ ...prev, toppers: { ...prev.toppers, butter: !prev.toppers.butter } }));
   };
-
-  // Get all available proteins (combining proteins, fish, eggs)
   const allProteins = {
     ...ingredientMacros.proteins,
     ...ingredientMacros.fish,
     ...ingredientMacros.eggs
   };
 
-  // Get available vegetables not already selected
+  const availableProteins = Object.keys(allProteins).filter(
+    proteinKey => !selections.proteins.some(p => p.type === proteinKey)
+  );
+
   const availableVegetables = Object.keys(ingredientMacros.vegetables).filter(
     vegKey => !selections.vegetables.some(v => v.type === vegKey)
   );
 
   return (
     <div className="make-your-meal">
-      <div className="meal-builder-header">
-        <h2>🍲 Make Your Meal</h2>
-        <p>Build a custom meal, gram by gram. Choose your protein, base, veggies, and toppers.</p>
-      </div>
-
       <div className="meal-builder-container">
         {/* Left Side - Builder Steps */}
         <div className="builder-steps">
@@ -137,108 +138,141 @@ function MakeYourMeal({ onOrderClick }) {
           <div className="builder-step">
             <div className="step-header">
               <span className="step-number">1</span>
-              <h3>Choose Your Protein</h3>
+              <h3>Choose Your Protein(s)</h3>
+              <span style={{ fontSize: '0.85rem', color: '#6B5D52', fontWeight: 'normal' }}>(Max 4)</span>
             </div>
             <div className="step-content">
-              <select
-                value={selections.protein.type}
-                onChange={(e) => handleProteinChange(e.target.value)}
-                className="ingredient-select"
-              >
-                <option value="">Select protein...</option>
-                {Object.entries(allProteins).map(([key, data]) => (
-                  <option key={key} value={key}>{data.label}</option>
-                ))}
-              </select>
+              {selections.proteins.map((protein, index) => {
+                const isEgg = protein.type.includes('egg');
+                return (
+                <div key={index} className="veggie-item">
+                  <div className="veggie-header">
+                    <span className="veg-label">{allProteins[protein.type]?.label}</span>
+                    <button onClick={() => handleProteinRemove(index)} className="remove-veg-btn">×</button>
+                  </div>
+                  {isEgg ? (
+                    /* Egg Count Input */
+                    <div className="grams-input-section">
+                      <label>Number of Eggs (max 10)</label>
+                      <div className="quick-buttons">
+                        {[1, 2, 3, 4, 5, 6].map(count => (
+                          <button
+                            key={count}
+                            onClick={() => handleProteinCount(index, count)}
+                            className={`quick-btn ${protein.count === count ? 'active' : ''}`}
+                          >
+                            {count} egg{count > 1 ? 's' : ''}
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        type="number"
+                        value={protein.count || ''}
+                        onChange={(e) => handleProteinCount(index, e.target.value)}
+                        placeholder="Enter number of eggs"
+                        className="grams-input"
+                        min="0"
+                        max="10"
+                      />
+                      <p style={{ fontSize: '0.8rem', color: '#6B5D52', marginTop: '0.5rem' }}>
+                        ≈ {protein.grams}g total
+                      </p>
+                    </div>
+                  ) : (
+                    /* Regular Grams Input */
+                    <div className="grams-input-section">
+                      <div className="quick-buttons">
+                        {proteinQuickButtons.map(amount => (
+                          <button
+                            key={amount}
+                            onClick={() => handleProteinGrams(index, amount)}
+                            className={`quick-btn ${protein.grams === amount ? 'active' : ''}`}
+                          >
+                            {amount}g
+                          </button>
+                        ))}
+                      </div>
+                      <input
+                        type="number"
+                        value={protein.grams || ''}
+                        onChange={(e) => handleProteinGrams(index, e.target.value)}
+                        placeholder="Enter grams (max 500)"
+                        className="grams-input"
+                        min="0"
+                        max="500"
+                      />
+                    </div>
+                  )}
+                </div>
+              )})}
 
-              {selections.protein.type && (
-                <div className="grams-input-section">
-                  <label>How many grams? (50-500g)</label>
-                  <div className="quick-buttons">
-                    {proteinQuickButtons.map(amount => (
+              {availableProteins.length > 0 && selections.proteins.length < 4 && (
+                <>
+                  <p style={{ marginBottom: '0.5rem', fontSize: '0.9rem', color: '#6B5D52' }}>
+                    {selections.proteins.length === 0 ? 'Select your protein(s):' : 'Add more proteins:'}
+                  </p>
+                  <div className="ingredient-grid">
+                    {availableProteins.map(proteinKey => (
                       <button
-                        key={amount}
-                        onClick={() => handleProteinGrams(amount)}
-                        className={`quick-btn ${selections.protein.grams === amount ? 'active' : ''}`}
+                        key={proteinKey}
+                        onClick={() => handleProteinAdd(proteinKey)}
+                        className="ingredient-box"
                       >
-                        {amount}g
+                        <div className="ingredient-icon">
+                          {proteinKey.includes('chicken') && '🐔'}
+                          {(proteinKey.includes('goat') || proteinKey.includes('lamb') || proteinKey.includes('mutton')) && '🐑'}
+                          {(proteinKey.includes('salmon') || proteinKey.includes('tuna')) && '🍣'}
+                          {proteinKey.includes('basa') && '🐠'}
+                          {(proteinKey.includes('mackerel') || proteinKey.includes('sardines') || proteinKey.includes('sole')) && '🐟'}
+                          {proteinKey.includes('egg') && '🥚'}
+                          {proteinKey.includes('paneer') && '🧀'}
+                          {proteinKey.includes('liver') && '🫀'}
+                        </div>
+                        <div className="ingredient-label">{allProteins[proteinKey].label}</div>
                       </button>
                     ))}
                   </div>
-                  <input
-                    type="range"
-                    value={selections.protein.grams || 50}
-                    onChange={(e) => handleProteinGrams(e.target.value)}
-                    className="grams-slider"
-                    min="50"
-                    max="500"
-                    step="10"
-                  />
-                  <input
-                    type="number"
-                    value={selections.protein.grams || ''}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value) || 0;
-                      handleProteinGrams(Math.min(Math.max(val, 50), 500));
-                    }}
-                    placeholder="Or enter custom (50-500g)"
-                    className="grams-input"
-                    min="50"
-                    max="500"
-                    step="10"
-                  />
-                  {selections.protein.grams >= 500 && (
-                    <p className="max-protein-note">
-                      ⚠️ Max 500g per meal. Need more? Add another meal to cart!
-                    </p>
-                  )}
-                </div>
+                </>
               )}
             </div>
           </div>
 
-          {/* Step 2: Base */}
+          {/* Step 2: Base (Rice) */}
           <div className="builder-step">
             <div className="step-header">
               <span className="step-number">2</span>
               <h3>Choose Your Base</h3>
             </div>
             <div className="step-content">
-              <select
-                value={selections.base.type}
-                onChange={(e) => handleBaseChange(e.target.value)}
-                className="ingredient-select"
-              >
-                <option value="">Select base...</option>
+              <div className="ingredient-grid">
                 {Object.entries(ingredientMacros.bases).map(([key, data]) => (
-                  <option key={key} value={key}>{data.label}</option>
+                  <button
+                    key={key}
+                    onClick={() => handleBaseChange(key)}
+                    className={`ingredient-box ${selections.base.type === key ? 'selected' : ''}`}
+                  >
+                    <div className="ingredient-icon">
+                      {key.includes('rice') && '🍚'}
+                      {key.includes('quinoa') && '🌾'}
+                      {key.includes('oats') && '🥣'}
+                    </div>
+                    <div className="ingredient-label">{data.label}</div>
+                  </button>
                 ))}
-              </select>
+              </div>
 
-              {selections.base.type && (
-                <div className="grams-input-section">
-                  <label>How many grams?</label>
-                  <div className="quick-buttons">
-                    {[20, 30, 40, 50, 60, 80].map(amount => (
-                      <button
-                        key={amount}
-                        onClick={() => handleBaseGrams(amount)}
-                        className={`quick-btn ${selections.base.grams === amount ? 'active' : ''}`}
-                      >
-                        {amount}g
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    type="number"
-                    value={selections.base.grams || ''}
-                    onChange={(e) => handleBaseGrams(e.target.value)}
-                    placeholder="Or enter custom amount"
-                    className="grams-input"
-                    min="0"
-                  />
-                </div>
-              )}
+              <div className="grams-input-section">
+                <label>Base Amount (grams, max 500)</label>
+                <input
+                  type="number"
+                  value={selections.base.grams || ''}
+                  onChange={(e) => handleBaseGrams(e.target.value)}
+                  placeholder="Enter grams (max 500)"
+                  className="grams-input"
+                  min="0"
+                  max="500"
+                />
+              </div>
             </div>
           </div>
 
@@ -246,53 +280,51 @@ function MakeYourMeal({ onOrderClick }) {
           <div className="builder-step">
             <div className="step-header">
               <span className="step-number">3</span>
-              <h3>Add Vegetables (Optional)</h3>
+              <h3>Add Vegetables</h3>
             </div>
             <div className="step-content">
               {selections.vegetables.map((veg, index) => (
-                <div key={index} className="veg-item">
-                  <div className="veg-header">
-                    <span className="veg-label">
-                      {ingredientMacros.vegetables[veg.type]?.label}
-                    </span>
-                    <button
-                      onClick={() => handleVegRemove(index)}
-                      className="remove-veg-btn"
-                      aria-label="Remove vegetable"
-                    >
-                      ×
-                    </button>
+                <div key={index} className="veggie-item">
+                  <div className="veggie-header">
+                    <span className="veg-label">{ingredientMacros.vegetables[veg.type]?.label}</span>
+                    <button onClick={() => handleVegRemove(index)} className="remove-veg-btn">×</button>
                   </div>
-                  <div className="grams-input-section">
-                    <input
-                      type="number"
-                      value={veg.grams || ''}
-                      onChange={(e) => handleVegGrams(index, e.target.value)}
-                      placeholder="Enter grams"
-                      className="grams-input"
-                      min="0"
-                    />
-                  </div>
+                  <input
+                    type="number"
+                    value={veg.grams || ''}
+                    onChange={(e) => handleVegGrams(index, e.target.value)}
+                    placeholder="Enter grams (max 500)"
+                    className="grams-input"
+                    min="0"
+                    max="500"
+                  />
                 </div>
               ))}
 
               {availableVegetables.length > 0 && (
-                <select
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      handleVegAdd(e.target.value);
-                      e.target.value = '';
-                    }
-                  }}
-                  className="ingredient-select"
-                >
-                  <option value="">+ Add a vegetable</option>
-                  {availableVegetables.map(vegKey => (
-                    <option key={vegKey} value={vegKey}>
-                      {ingredientMacros.vegetables[vegKey].label}
-                    </option>
-                  ))}
-                </select>
+                <>
+                  <p style={{ marginBottom: '0.5rem', fontSize: '0.9rem', color: '#6B5D52' }}>Add more vegetables:</p>
+                  <div className="ingredient-grid">
+                    {availableVegetables.map(vegKey => (
+                      <button
+                        key={vegKey}
+                        onClick={() => handleVegAdd(vegKey)}
+                        className="ingredient-box"
+                      >
+                        <div className="ingredient-icon">
+                          {vegKey.includes('pumpkin') && '🎃'}
+                          {vegKey.includes('carrot') && '🥕'}
+                          {vegKey.includes('sweet') && '🍠'}
+                          {vegKey.includes('green') && '🫛'}
+                          {vegKey.includes('lauki') && '🥒'}
+                          {vegKey.includes('spinach') && '🥬'}
+                          {vegKey.includes('broccoli') && '🥦'}
+                        </div>
+                        <div className="ingredient-label">{ingredientMacros.vegetables[vegKey].label}</div>
+                      </button>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -307,40 +339,21 @@ function MakeYourMeal({ onOrderClick }) {
               <div className="topper-section">
                 <label className="topper-label">Bone Broth (FREE)</label>
                 <div className="topper-options">
-                  <button
-                    onClick={() => handleBrothChange(0)}
-                    className={`topper-btn ${selections.toppers.broth_ml === 0 ? 'active' : ''}`}
-                  >
-                    None
-                  </button>
-                  <button
-                    onClick={() => handleBrothChange(100)}
-                    className={`topper-btn ${selections.toppers.broth_ml === 100 ? 'active' : ''}`}
-                  >
-                    100ml
-                  </button>
-                  <button
-                    onClick={() => handleBrothChange(200)}
-                    className={`topper-btn ${selections.toppers.broth_ml === 200 ? 'active' : ''}`}
-                  >
-                    200ml
-                  </button>
+                  <button onClick={() => handleBrothChange(0)} className={`topper-btn ${selections.toppers.broth_ml === 0 ? 'active' : ''}`}>None</button>
+                  <button onClick={() => handleBrothChange(100)} className={`topper-btn ${selections.toppers.broth_ml === 100 ? 'active' : ''}`}>100ml</button>
+                  <button onClick={() => handleBrothChange(200)} className={`topper-btn ${selections.toppers.broth_ml === 200 ? 'active' : ''}`}>200ml</button>
                 </div>
               </div>
 
               <div className="topper-section">
                 <label className="topper-label">
-                  <input
-                    type="checkbox"
-                    checked={selections.toppers.butter}
-                    onChange={handleButterToggle}
-                    className="topper-checkbox"
-                  />
+                  <input type="checkbox" checked={selections.toppers.butter} onChange={handleButterToggle} className="topper-checkbox" />
                   Add Butter (+₹10)
                 </label>
               </div>
             </div>
           </div>
+
         </div>
 
         {/* Right Side - Live Output */}
@@ -348,31 +361,25 @@ function MakeYourMeal({ onOrderClick }) {
           <div className="output-card">
             <h3>Your Meal Summary</h3>
 
-            {selections.protein.type && selections.protein.grams > 0 ? (
+            {selections.proteins.length > 0 && selections.proteins.some(p => p.grams > 0) ? (
               <>
                 <div className="output-section">
                   <h4>Ingredients</h4>
                   <ul className="ingredients-list">
-                    {selections.protein.type && selections.protein.grams > 0 && (
-                      <li>
-                        {allProteins[selections.protein.type]?.label}: {selections.protein.grams}g
-                      </li>
-                    )}
+                    {selections.proteins.map((protein, index) => (
+                      protein.grams > 0 && (
+                        <li key={index}>{allProteins[protein.type]?.label}: {protein.grams}g</li>
+                      )
+                    ))}
                     {selections.base.type && selections.base.grams > 0 && (
-                      <li>
-                        {ingredientMacros.bases[selections.base.type]?.label}: {selections.base.grams}g
-                      </li>
+                      <li>{ingredientMacros.bases[selections.base.type]?.label}: {selections.base.grams}g</li>
                     )}
                     {selections.vegetables.map((veg, index) => (
                       veg.grams > 0 && (
-                        <li key={index}>
-                          {ingredientMacros.vegetables[veg.type]?.label}: {veg.grams}g
-                        </li>
+                        <li key={index}>{ingredientMacros.vegetables[veg.type]?.label}: {veg.grams}g</li>
                       )
                     ))}
-                    {selections.toppers.broth_ml > 0 && (
-                      <li>Bone Broth: {selections.toppers.broth_ml}ml</li>
-                    )}
+                    {selections.toppers.broth_ml > 0 && <li>Bone Broth: {selections.toppers.broth_ml}ml</li>}
                     {selections.toppers.butter && <li>Butter: Yes</li>}
                   </ul>
                 </div>
@@ -400,9 +407,7 @@ function MakeYourMeal({ onOrderClick }) {
                   <div className="output-section">
                     <h4>Pricing</h4>
                     <div className="tier-badge">{tier.label}</div>
-                    <p className="tier-explanation">
-                      Based on {macros.protein_g}g total protein
-                    </p>
+                    <p className="tier-explanation">Based on {macros.protein_g}g total protein</p>
                     <div className="price-display">
                       <span className="price-amount">₹{totalPrice}</span>
                       <span className="price-label">per meal</span>
@@ -429,7 +434,8 @@ function MakeYourMeal({ onOrderClick }) {
               </>
             ) : (
               <div className="empty-state">
-                <p>👈 Start by selecting a protein and amount</p>
+                <p>👈 Start by selecting your protein(s)</p>
+                <p style={{ fontSize: '0.85rem', color: '#6B5D52', marginTop: '0.5rem' }}>You can add up to 4 different proteins</p>
               </div>
             )}
           </div>

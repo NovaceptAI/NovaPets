@@ -33,7 +33,7 @@ function Contact() {
                   The fastest way to reach us. Send a message, and we'll get back to you
                   with answers, availability, and next steps.
                 </p>
-                <a href="https://wa.me/919650760614" className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                <a href="https://wa.me/919871188346" className="btn btn-primary" target="_blank" rel="noopener noreferrer">
                   Message on WhatsApp
                 </a>
                 <p className="contact-note">+91 96507 60614</p>
@@ -46,10 +46,10 @@ function Contact() {
                   For detailed inquiries, adoption applications, or if you prefer email
                   over chat, drop us a message.
                 </p>
-                <a href="mailto:care@novapetcare.com" className="btn btn-secondary">
+                <a href="mailto:admin@novapets.in" className="btn btn-secondary">
                   Send an Email
                 </a>
-                <p className="contact-note">care@novapetcare.com</p>
+                <p className="contact-note">admin@novapets.in</p>
               </div>
 
               <div className="contact-method card">

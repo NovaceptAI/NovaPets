@@ -127,13 +127,13 @@ function Home() {
             </p>
             <div className="hero-buttons fade-in">
               <div className="button-with-pet">
-                <img src={cat1} alt="" className="pet-beside-btn pet-left" />
-                <Link to="/make-your-meal" className="btn btn-primary">Build Your Pet's Meal</Link>
+                <img src={cat1} alt="" className="pet-beside-btn pet-left" loading="lazy" />
+                <Link to="/food-tiffin" className="btn btn-primary">Choose Your Pet's Meal</Link>
               </div>
               <div className="button-with-pet">
                 <a href="#belief-section" className="btn btn-secondary">Why We Don't Store Food</a>
                 <div className="pets-group">
-                  <img src={dog1} alt="" className="pet-beside-btn pet-right pet-right-1" />
+                  <img src={dog1} alt="" className="pet-beside-btn pet-right pet-right-1" loading="lazy" />
                 </div>
               </div>
             </div>
@@ -310,7 +310,7 @@ function Home() {
           <div className="cta-content">
             <h2>Ready to feed better?</h2>
             <div className="cta-buttons">
-              <Link to="/make-your-meal" className="btn btn-primary">Build Your Pet's Meal</Link>
+              <Link to="/food-tiffin" className="btn btn-primary">Order / Build Your Pet's Meal</Link>
               <Link to="/contact" className="btn btn-ghost">Talk to Us First</Link>
             </div>
           </div>

@@ -24,11 +24,25 @@ const ingredientMacros = {
       carbs_per_g: 0.0,
       fiber_per_g: 0.0
     },
+    chicken_liver: {
+      label: "Chicken Liver (Raw)",
+      protein_per_g: 0.205,
+      fat_per_g: 0.058,
+      carbs_per_g: 0.007,
+      fiber_per_g: 0.0
+    },
     goat_lean: {
       label: "Goat / Lean Mutton (Raw)",
       protein_per_g: 0.211,
       fat_per_g: 0.024,
       carbs_per_g: 0.0,
+      fiber_per_g: 0.0
+    },
+     mutton_liver: {
+      label: "Mutton Liver (Raw)",
+      protein_per_g: 0.268,
+      fat_per_g: 0.052,
+      carbs_per_g: 0.039,
       fiber_per_g: 0.0
     },
     lamb_fatty: {
@@ -45,6 +59,7 @@ const ingredientMacros = {
       carbs_per_g: 0.045,
       fiber_per_g: 0.0
     }
+    
   },
 
   fish: {
@@ -140,6 +155,27 @@ const ingredientMacros = {
       fat_per_g: 0.002,
       carbs_per_g: 0.10,
       fiber_per_g: 0.028
+    },
+    green_beans: {
+      label: "Green Beans (Raw)",
+      protein_per_g: 0.018,
+      fat_per_g: 0.001,
+      carbs_per_g: 0.07,
+      fiber_per_g: 0.033
+    },
+    sweet_potato: {
+      label: "Sweet Potato (Raw)",
+      protein_per_g: 0.016,
+      fat_per_g: 0.001,
+      carbs_per_g: 0.205,
+      fiber_per_g: 0.03
+    },
+    lauki: {
+      label: "Lauki / Bottle Gourd (Raw)",
+      protein_per_g: 0.003,
+      fat_per_g: 0.0,
+      carbs_per_g: 0.033,
+      fiber_per_g: 0.005
     }
   },
 

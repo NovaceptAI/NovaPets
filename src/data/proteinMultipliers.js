@@ -4,19 +4,19 @@
 
 const proteinMultipliers = {
   base_protein: "chicken_mixed",
-  base_rate: 60, // ₹60 per 100g of base protein (chicken_mixed)
+  base_rate: 40, // ₹40 per 100g of base protein (chicken_mixed)
 
   multipliers: {
     chicken_mixed: {
       label: "Chicken (Whole Mix)",
       multiplier: 1.0
     },
-    chicken_leg: {
-      label: "Chicken Leg",
-      multiplier: 0.95
-    },
     chicken_breast: {
       label: "Chicken Breast",
+      multiplier: 1.15
+    },
+    chicken_leg: {
+      label: "Chicken Leg",
       multiplier: 1.15
     },
 

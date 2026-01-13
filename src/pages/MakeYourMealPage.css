@@ -1,13 +1,13 @@
 /* Make Your Meal Page Styles */
 
 .make-your-meal-page {
-  min-height: 100vh;
+  min-height: 70vh;
   background-color: var(--cream-white);
 }
 
 .page-hero {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
-  padding: 4rem 0 3rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 .page-hero h1 {
@@ -24,12 +24,12 @@
 }
 
 .meal-builder-section {
-  padding: 3rem 0 5rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 @media (max-width: 768px) {
   .page-hero {
-    padding: 3rem 0 2rem;
+    padding: 1.5rem 0 1.5rem;
   }
 
   .page-hero h1 {
@@ -41,6 +41,6 @@
   }
 
   .meal-builder-section {
-    padding: 2rem 0 4rem;
+    padding: 1.5rem 0 1.5rem;
   }
 }

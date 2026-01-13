@@ -5,7 +5,7 @@
 /* 1. HERO SECTION - Food First */
 .hero-food-first {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
-  padding: 6rem 0 5rem;
+  padding: 1.5rem 0 1.5rem;
   min-height: 85vh;
   display: flex;
   align-items: center;
@@ -42,7 +42,7 @@
 
 /* 2. CORE DRIVERS SECTION */
 .core-drivers {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: white;
 }
 
@@ -77,7 +77,7 @@
 
 /* 3. BELIEF SECTION */
 .belief-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: var(--cream-white);
 }
 
@@ -121,7 +121,7 @@
 
 /* 4. TRANSPARENCY SECTION */
 .transparency-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: white;
 }
 
@@ -155,7 +155,7 @@
 
 /* 5. TRUST VALUE SECTION */
 .trust-value-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: var(--warm-beige);
 }
 
@@ -203,7 +203,7 @@
 
 /* 6. LOCAL HUMAN SECTION */
 .local-human-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: white;
 }
 
@@ -226,7 +226,7 @@
 
 /* 7. ORDERING FLOW SECTION */
 .ordering-flow-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: var(--cream-white);
 }
 
@@ -280,7 +280,7 @@
 
 /* 8. FINAL CTA SECTION */
 .final-cta {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background: linear-gradient(135deg, var(--pastel-mustard) 0%, var(--soft-yellow) 100%);
   text-align: center;
 }
@@ -301,7 +301,7 @@
 /* RESPONSIVE DESIGN */
 @media (max-width: 768px) {
   .hero-food-first {
-    padding: 4rem 0 3rem;
+    padding: 1.5rem 0 1.5rem;
     min-height: auto;
   }
 

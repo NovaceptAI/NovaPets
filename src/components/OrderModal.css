@@ -41,6 +41,46 @@
   font-weight: 600;
 }
 
+/* Form Inputs */
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: var(--font-body);
+  transition: var(--transition-smooth);
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--olive-accent);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Error States */
+.input-error {
+  border-color: #dc2626 !important;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+}
+
 .pincode-input {
   width: 100%;
   padding: 0.875rem 1rem;
@@ -192,6 +232,19 @@
   font-size: 1.1rem;
 }
 
+.summary-note {
+  padding: 0.5rem;
+  background-color: rgba(160, 142, 87, 0.08);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.summary-note small {
+  color: var(--olive-accent);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
 /* WhatsApp Preview */
 .whatsapp-preview {
   text-align: center;
@@ -226,8 +279,24 @@
 /* Modal Footer */
 .modal-footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
   justify-content: flex-end;
+  align-items: center;
+}
+
+.whatsapp-fallback-link {
+  width: 100%;
+  text-align: center;
+  color: var(--olive-accent);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  padding: 0.5rem;
+  transition: var(--transition-smooth);
+}
+
+.whatsapp-fallback-link:hover {
+  color: var(--muted-brown);
 }
 
 .continue-btn {

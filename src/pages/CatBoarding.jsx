@@ -1,6 +1,15 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import './CatBoarding.css';
+import cat1 from '../assets/images/cat-1.jpg';
+import cat2 from '../assets/images/cat-2.jpg';
+import dog1Img from '../assets/images/dog-1.jpg';
+import dog2Img from '../assets/images/dog-2.jpg';
+import twocats from '../assets/images/twocats.jpg';
+import walkingcat from '../assets/images/walkingcat.jpg';
+import livingcat from '../assets/images/livingcat.jpg';
+import livingspacecat from '../assets/images/livingspacecat.jpg';
+import colivingcats from '../assets/images/colivingcats.jpg';
 
 function CatBoarding() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -8,14 +17,15 @@ function CatBoarding() {
 
   // Gallery items - mix of images and videos
   const galleryItems = [
-    { type: 'image', src: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800', caption: 'Cozy boarding space', category: 'Living Space' },
-    { type: 'video', src: 'https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4', poster: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=800', caption: 'Playtime with guests', category: 'Play Area' },
-    { type: 'image', src: 'https://images.unsplash.com/photo-1573865526739-10c1d3a1f0a0?w=800', caption: 'Sunny window perch', category: 'Resting Spot' },
-    { type: 'image', src: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=800', caption: 'Safe play environment', category: 'Play Area' },
-    { type: 'video', src: 'https://videos.pexels.com/video-files/4008833/4008833-hd_1920_1080_25fps.mp4', poster: 'https://images.unsplash.com/photo-1529778873920-4da4926a72c2?w=800', caption: 'Home tour', category: 'Living Space' },
-    { type: 'image', src: 'https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=800', caption: 'Comfortable bedding', category: 'Resting Spot' },
-    { type: 'image', src: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?w=800', caption: 'Happy guest relaxing', category: 'Happy Guests' },
-    { type: 'image', src: 'https://images.unsplash.com/photo-1583795128727-6ec3642408f8?w=800', caption: 'Feeding station', category: 'Living Space' },
+    { type: 'image', src: cat1, caption: 'Cozy boarding space', category: 'Living Space' },
+    { type: 'image', src: cat2, caption: 'Playtime with guests', category: 'Play Area' },
+    { type: 'image', src: dog1Img, caption: 'Sunny window perch', category: 'Resting Spot' },
+    { type: 'image', src: dog2Img, caption: 'Safe play environment', category: 'Play Area' },
+    { type: 'image', src: colivingcats, caption: 'Home tour', category: 'Living Space' },
+    { type: 'image', src: twocats, caption: 'Comfortable bedding', category: 'Resting Spot' },
+    { type: 'image', src: walkingcat, caption: 'Happy guest relaxing', category: 'Happy Guests' },
+    { type: 'image', src: livingspacecat, caption: 'Feeding station', category: 'Living Space' },
+    { type: 'image', src: livingcat, caption: 'Home tour', category: 'Living Space' },
   ];
 
   const openLightbox = (index) => {
@@ -149,10 +159,10 @@ function CatBoarding() {
                 aria-label={`View ${item.caption}`}
               >
                 {item.type === 'image' ? (
-                  <img src={item.src} alt={item.caption} className="gallery-thumbnail" />
+                  <img src={item.src} alt={item.caption} className="gallery-thumbnail" loading="lazy" />
                 ) : (
                   <div className="gallery-video-thumbnail">
-                    <img src={item.poster} alt={item.caption} className="gallery-thumbnail" />
+                    <img src={item.poster} alt={item.caption} className="gallery-thumbnail" loading="lazy" />
                     <div className="video-play-overlay">
                       <div className="play-icon">▶</div>
                     </div>

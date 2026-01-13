@@ -3,8 +3,8 @@
   background:
     linear-gradient(135deg, rgba(255, 244, 214, 0.3) 0%, rgba(255, 234, 167, 0.4) 100%),
     url('../assets/images/hero-background.jpg') top center/cover no-repeat;
-  padding: 5rem 0;
-  min-height: 100vh;
+  padding: 3rem 0;
+  min-height: 70vh;
   display: flex;
   align-items: center;
 }
@@ -17,7 +17,7 @@
   z-index: 10;
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(8px);
-  padding: 3rem 2rem;
+  padding: 2rem 1.5rem;
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
@@ -372,7 +372,7 @@
 /* Why Choose Nova */
 .why-choose {
   background-color: white;
-  padding: 4rem 0;
+  padding: 2.5rem 0;
 }
 
 .why-choose h2 {
@@ -523,7 +523,7 @@
 /* Testimonials */
 .testimonials {
   background-color: var(--warm-beige);
-  padding: 4rem 0;
+  padding: 2.5rem 0;
 }
 
 .testimonials h2 {
@@ -539,7 +539,7 @@
 
 .testimonial-card {
   position: relative;
-  padding: 2.5rem 2rem 2rem;
+  padding: 1.5rem 2rem 2rem;
   text-align: center;
 }
 
@@ -581,7 +581,7 @@
 /* Gallery Preview */
 .gallery-preview {
   background-color: white;
-  padding: 4rem 0;
+  padding: 2.5rem 0;
 }
 
 .gallery-preview h2 {
@@ -646,7 +646,7 @@
 /* FAQ Section */
 .home-faq {
   background-color: var(--cream-white);
-  padding: 4rem 0;
+  padding: 2.5rem 0;
 }
 
 .home-faq h2 {
@@ -679,7 +679,7 @@
 /* Mission Section */
 .mission {
   background-color: var(--warm-beige);
-  padding: 4rem 0;
+  padding: 2.5rem 0;
 }
 
 .mission-content {
@@ -703,7 +703,7 @@
 /* CTA Section */
 .cta {
   background: linear-gradient(135deg, var(--soft-yellow) 0%, var(--pastel-mustard) 100%);
-  padding: 4rem 0;
+  padding: 2.5rem 0;
 }
 
 .cta-content {
@@ -808,7 +808,7 @@
 /* 1. HERO SECTION - Food First */
 .hero-food-first {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
-  padding: 6rem 0 5rem;
+  padding: 1.5rem 0 1.5rem;
   min-height: 85vh;
   display: flex;
   align-items: center;
@@ -1072,7 +1072,7 @@
 
 /* 2. CORE DRIVERS SECTION */
 .core-drivers {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: white;
 }
 
@@ -1107,7 +1107,7 @@
 
 /* 3. BELIEF SECTION */
 .belief-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: var(--cream-white);
 }
 
@@ -1151,7 +1151,7 @@
 
 /* 4. TRANSPARENCY SECTION */
 .transparency-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: white;
 }
 
@@ -1185,7 +1185,7 @@
 
 /* 5. TRUST VALUE SECTION */
 .trust-value-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: var(--warm-beige);
 }
 
@@ -1233,7 +1233,7 @@
 
 /* 6. LOCAL HUMAN SECTION */
 .local-human-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: white;
 }
 
@@ -1256,7 +1256,7 @@
 
 /* 7. ORDERING FLOW SECTION */
 .ordering-flow-section {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background-color: var(--cream-white);
 }
 
@@ -1310,7 +1310,7 @@
 
 /* 8. FINAL CTA SECTION */
 .final-cta {
-  padding: 5rem 0;
+  padding: 3rem 0;
   background: linear-gradient(135deg, var(--pastel-mustard) 0%, var(--soft-yellow) 100%);
   text-align: center;
 }
@@ -1331,7 +1331,7 @@
 /* RESPONSIVE DESIGN */
 @media (max-width: 768px) {
   .hero-food-first {
-    padding: 4rem 0 3rem;
+    padding: 1.5rem 0 1.5rem;
     min-height: auto;
   }
 

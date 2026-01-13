@@ -3,22 +3,55 @@ import { getDeliveryWindow, generateWhatsAppMessage, getWhatsAppURL } from '../u
 import './OrderModal.css';
 
 function OrderModal({ cartItems, onClose, onOrderComplete }) {
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
   const [pincode, setPincode] = useState('');
   const [deliveryTime, setDeliveryTime] = useState('lunch');
   const [deliveryWindow, setDeliveryWindow] = useState(null);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
+  const [errors, setErrors] = useState({});
 
   // Calculate totals
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const totalProtein = cartItems.reduce((sum, item) => sum + item.macros.protein_g, 0);
+  const totalProtein = cartItems.reduce((sum, item) => sum + (item.macros?.protein_g || 0), 0);
+
+  // Calculate delivery fee based on location and order amount
+  const calculateDeliveryFee = () => {
+    if (!deliveryWindow) return 0;
+    
+    // South Delhi: FREE above ₹100, ₹40 below ₹100
+    if (deliveryWindow.isSouthDelhi) {
+      return totalPrice < 100 ? 40 : 0;
+    }
+    
+    // Outside South Delhi:
+    if (totalPrice >= 500) return 0; // FREE above ₹500
+    if (totalPrice < 200) return 60;  // ₹60 under ₹200
+    return 40; // ₹40 between ₹200-500
+  };
+
+  const deliveryFee = calculateDeliveryFee();
+  const finalTotal = totalPrice + deliveryFee;
 
   const handlePincodeChange = (value) => {
-    setPincode(value);
+    // Only allow numeric input
+    const numericValue = value.replace(/\D/g, '');
+    setPincode(numericValue);
+
+    // Clear pincode error if typing
+    if (errors.pincode) {
+      setErrors(prev => ({ ...prev, pincode: null }));
+    }
 
     // Auto-calculate delivery window if pincode is valid (6 digits)
-    if (value.length === 6) {
-      const window = getDeliveryWindow(value, deliveryTime);
+    if (numericValue.length === 6) {
+      const window = getDeliveryWindow(numericValue, deliveryTime);
       setDeliveryWindow(window);
+      
+      // Show error if pincode is not in Delhi
+      if (!window.isValid) {
+        setErrors(prev => ({ ...prev, pincode: window.error }));
+      }
     } else {
       setDeliveryWindow(null);
     }
@@ -35,28 +68,60 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   };
 
   const handleContinueToWhatsApp = () => {
-    if (pincode.length === 6 && deliveryWindow) {
-      setShowWhatsApp(true);
+    // Validate all fields
+    const newErrors = {};
+
+    if (!name.trim()) {
+      newErrors.name = 'Please enter your name';
     }
+
+    if (!address.trim()) {
+      newErrors.address = 'Please enter delivery address';
+    }
+
+    if (pincode.length !== 6) {
+      newErrors.pincode = 'Please enter a valid 6-digit pincode';
+    } else if (!deliveryWindow || !deliveryWindow.isValid) {
+      newErrors.pincode = deliveryWindow?.error || 'Invalid pincode for delivery';
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    setShowWhatsApp(true);
   };
 
   const handleWhatsAppClick = () => {
     const completeOrderData = {
       cartItems,
+      name,
+      address,
       pincode,
       deliveryTime,
-      deliveryWindow
+      deliveryWindow,
+      totalPrice
     };
 
     const message = generateWhatsAppMessage(completeOrderData);
     const whatsappURL = getWhatsAppURL(message);
 
-    window.open(whatsappURL, '_blank');
+    // Create a temporary anchor element and click it - most reliable method
+    const link = document.createElement('a');
+    link.href = whatsappURL;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
-    // Call onOrderComplete after opening WhatsApp
-    if (onOrderComplete) {
-      onOrderComplete();
-    }
+    // Small delay before completing order
+    setTimeout(() => {
+      if (onOrderComplete) {
+        onOrderComplete();
+      }
+    }, 500);
   };
 
   return (
@@ -67,24 +132,60 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
         {!showWhatsApp ? (
           <>
             <div className="modal-header">
-              <h2>📍 Delivery Details</h2>
-              <p>Enter your pincode and preferred delivery time</p>
+              <h2>� Order Details</h2>
+              <p>Please provide your delivery information</p>
             </div>
 
             <div className="modal-body">
+              {/* Name Input */}
+              <div className="form-section">
+                <label htmlFor="customer-name">Name *</label>
+                <input
+                  id="customer-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (errors.name) setErrors(prev => ({ ...prev, name: null }));
+                  }}
+                  placeholder="Pet parent's name"
+                  className={`form-input ${errors.name ? 'input-error' : ''}`}
+                />
+                {errors.name && <p className="error-message">{errors.name}</p>}
+              </div>
+
+              {/* Address Input */}
+              <div className="form-section">
+                <label htmlFor="delivery-address">Delivery Address *</label>
+                <textarea
+                  id="delivery-address"
+                  value={address}
+                  onChange={(e) => {
+                    setAddress(e.target.value);
+                    if (errors.address) setErrors(prev => ({ ...prev, address: null }));
+                  }}
+                  placeholder="House / Flat No, Street, Area, Landmark"
+                  rows="3"
+                  className={`form-textarea ${errors.address ? 'input-error' : ''}`}
+                />
+                {errors.address && <p className="error-message">{errors.address}</p>}
+              </div>
+
               {/* Pincode Input */}
               <div className="form-section">
-                <label htmlFor="pincode">Your Pincode</label>
+                <label htmlFor="pincode">Pincode *</label>
                 <input
                   id="pincode"
                   type="text"
+                  inputMode="numeric"
                   value={pincode}
                   onChange={(e) => handlePincodeChange(e.target.value)}
                   placeholder="Enter 6-digit pincode"
                   maxLength="6"
-                  className="pincode-input"
+                  className={`form-input ${errors.pincode ? 'input-error' : ''}`}
                 />
-                {pincode.length === 6 && deliveryWindow && (
+                {errors.pincode && <p className="error-message">{errors.pincode}</p>}
+                {pincode.length === 6 && deliveryWindow && !errors.pincode && (
                   <p className="pincode-status">
                     {deliveryWindow.isSouthDelhi ? (
                       <span className="status-success">✓ South Delhi - 2hr delivery available</span>
@@ -97,51 +198,32 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
 
               {/* Delivery Time Selection */}
               <div className="form-section">
-                <label>Preferred Delivery Time</label>
+                <label>Meal Slot *</label>
                 <div className="delivery-time-options">
                   <button
-                    onClick={() => handleDeliveryTimeChange('lunch')}
-                    className={`time-option ${deliveryTime === 'lunch' ? 'active' : ''}`}
+                    onClick={() => {
+                      handleDeliveryTimeChange('lunch');
+                      if (errors.deliveryTime) setErrors(prev => ({ ...prev, deliveryTime: null }));
+                    }}
+                    className={`time-option ${deliveryTime === 'lunch' ? 'active' : ''} ${errors.deliveryTime ? 'input-error' : ''}`}
                   >
                     <span className="time-icon">🌞</span>
-                    <span className="time-label">Lunch</span>
-                    {deliveryWindow && (
-                      <span className="time-window">
-                        {deliveryWindow.isSouthDelhi ? '11am-1pm' : '1pm-3pm'}
-                      </span>
-                    )}
+                    <span className="time-label">Lunch (12–3 PM)</span>
                   </button>
 
                   <button
-                    onClick={() => handleDeliveryTimeChange('dinner')}
-                    className={`time-option ${deliveryTime === 'dinner' ? 'active' : ''}`}
+                    onClick={() => {
+                      handleDeliveryTimeChange('dinner');
+                      if (errors.deliveryTime) setErrors(prev => ({ ...prev, deliveryTime: null }));
+                    }}
+                    className={`time-option ${deliveryTime === 'dinner' ? 'active' : ''} ${errors.deliveryTime ? 'input-error' : ''}`}
                   >
                     <span className="time-icon">🌙</span>
-                    <span className="time-label">Dinner</span>
-                    {deliveryWindow && (
-                      <span className="time-window">
-                        {deliveryWindow.isSouthDelhi ? '6pm-8pm' : '8pm-10pm'}
-                      </span>
-                    )}
+                    <span className="time-label">Dinner (6–9 PM)</span>
                   </button>
                 </div>
+                {errors.deliveryTime && <p className="error-message">{errors.deliveryTime}</p>}
               </div>
-
-              {/* Delivery Window Display */}
-              {deliveryWindow && (
-                <div className="delivery-window-card">
-                  <div className="window-icon">⏰</div>
-                  <div className="window-info">
-                    <h4>Your Delivery Window</h4>
-                    <p className="window-time">{deliveryWindow.window}</p>
-                    <p className="window-note">
-                      {deliveryWindow.isSouthDelhi
-                        ? 'Fresh meals delivered within 2 hours in South Delhi'
-                        : 'Fresh meals delivered within 4 hours outside South Delhi'}
-                    </p>
-                  </div>
-                </div>
-              )}
 
               {/* Order Summary */}
               <div className="order-summary-section">
@@ -155,10 +237,32 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     <span>Total Protein</span>
                     <span>{Math.round(totalProtein * 10) / 10}g</span>
                   </div>
-                  <div className="summary-row total">
-                    <span>Total Amount</span>
+                  <div className="summary-row">
+                    <span>Food Total</span>
                     <span>₹{totalPrice}</span>
                   </div>
+                  {deliveryWindow && (
+                    <div className="summary-row">
+                      <span>Delivery Fee</span>
+                      <span>{deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}</span>
+                    </div>
+                  )}
+                  {deliveryWindow && deliveryWindow.isSouthDelhi && deliveryFee > 0 && (
+                    <div className="summary-note">
+                      <small>💡 Delivery free above ₹100</small>
+                    </div>
+                  )}
+                  {deliveryWindow && !deliveryWindow.isSouthDelhi && deliveryFee > 0 && (
+                    <div className="summary-note">
+                      <small>💡 Delivery free above ₹500</small>
+                    </div>
+                  )}
+                  {deliveryWindow && (
+                    <div className="summary-row total">
+                      <span>Total Payable</span>
+                      <span>₹{finalTotal}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -166,10 +270,9 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
             <div className="modal-footer">
               <button
                 onClick={handleContinueToWhatsApp}
-                disabled={pincode.length !== 6 || !deliveryWindow}
                 className="btn btn-primary continue-btn"
               >
-                Continue to WhatsApp
+                Confirm & Continue to WhatsApp →
               </button>
             </div>
           </>
@@ -201,12 +304,30 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                 <span className="whatsapp-icon">📱</span>
                 Send via WhatsApp
               </button>
+              
+              {/* Fallback direct link for mobile */}
+              <a 
+                href={getWhatsAppURL(generateWhatsAppMessage({
+                  cartItems,
+                  name,
+                  address,
+                  pincode,
+                  deliveryTime,
+                  deliveryWindow,
+                  totalPrice
+                }))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="whatsapp-fallback-link"
+              >
+                Or tap here if button doesn't work
+              </a>
             </div>
           </>
         )}
       </div>
     </div>
   );
-}
 
+}
 export default OrderModal;

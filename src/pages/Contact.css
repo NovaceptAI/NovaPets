@@ -1,6 +1,6 @@
 .contact-hero {
   background: linear-gradient(135deg, var(--soft-yellow) 0%, var(--pastel-mustard) 100%);
-  padding: 4rem 0 3rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 .contact-hero h1 {
@@ -8,7 +8,7 @@
 }
 
 .contact-main {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 
@@ -88,7 +88,7 @@
 }
 
 .contact-faq {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: white;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .contact-outro {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--warm-beige);
 }
 

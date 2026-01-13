@@ -1,0 +1,449 @@
+{
+  "version": "2.0.0",
+  "currency": "INR",
+  "audience": "dogs",
+  "menu_type": "novapets_bowls",
+  "_internal_notes": {
+    "protein_rule": "PROTEIN IS FIXED PER SIZE. Only rice and veggies adjust based on bowl variant (regular vs veggie-heavy). See MEAL_SYSTEM_RULES.md for complete documentation.",
+    "protein_percentages": {
+      "S_300g": { "protein": "40% = 120g", "carbs": "40% = 120g", "veggies": "20% = 60g" },
+      "M_500g": { "protein": "45% = 225g", "carbs": "35% = 175g", "veggies": "20% = 100g" },
+      "L_700g": { "protein": "50% = 350g", "carbs": "30% = 210g", "veggies": "20% = 140g" }
+    },
+    "bowl_weights": {
+      "XS": "100g (flat pricing ₹80)",
+      "S": "300g",
+      "M": "500g (default recommended)",
+      "L": "700g"
+    }
+  },
+  "ui_rules": {
+    "show_protein_only_in_cart_and_checkout": true,
+    "show_protein_on_menu_cards": false,
+    "show_protein_on_item_detail": false,
+    "default_size": "S"
+  },
+  "order_rules": {
+    "minimum_order_value": 200,
+    "delivery_charge_below_minimum": 40
+  },
+  "size_model": {
+    "unit": "g",
+    "basis": "total_cooked_bowl_weight",
+    "default_size": "S",
+    "sizes": {
+      "XS": { "label": "Extra Small", "grams": 100, "user_definition": "Trial portion or topper meal" },
+      "S": { "label": "Small", "grams": 300, "user_definition": "Light meal or small dogs" },
+      "M": { "label": "Medium", "grams": 500, "user_definition": "Complete daily meal (recommended)" },
+      "L": { "label": "Large", "grams": 700, "user_definition": "High-energy meal for active dogs" }
+    }
+  },
+  "inclusions": {
+    "included_in_all_bowls": ["rice", "vegetables", "bone_broth"],
+    "broth_is_free": true,
+    "cooking_rules": ["no_onion", "no_garlic", "no_spices", "no_oil", "no_salt"]
+  },
+  "toppers": {
+    "boiled_egg": {
+      "enabled": true,
+      "egg_types": ["white", "brown"],
+      "price_per_egg": 20,
+      "protein_per_egg_g": 6,
+      "max_per_size": { "XS": 0, "S": 1, "M": 2, "L": 3 }
+    },
+    "fruit_toppers": {
+      "enabled": true,
+      "price_per_addon": 20,
+      "options": ["apple", "strawberry", "blueberry", "mixed_berries"],
+      "note": "Very small quantities; optional"
+    },
+    "bone_broth": { "enabled": true, "price": 0 }
+  },
+  "xs_pricing_policy": {
+    "enabled": true,
+    "flat_price": 80,
+    "available_for_bowl_ids": [
+      "chicken_classic_rice",
+      "chicken_liver_boost",
+      "mutton_classic_rice",
+      "mutton_liver_iron",
+      "fish_sardine_omega",
+      "egg_scrambled_rice",
+      "paneer_classic_rice",
+      "veg_pumpkin_rice"
+    ]
+  },
+  "categories": [
+    {
+      "id": "chicken_bowls",
+      "label": "Chicken Bowls",
+      "items": [
+        {
+          "id": "chicken_classic_rice",
+          "name": "Classic Chicken & Rice Bowl",
+          "description": "Minced chicken with soft rice and gentle veggies, finished with broth.",
+          "prices": { "S": 180, "M": 300, "L": 480 },
+          "protein_g": { "XS": 18, "S": 40, "M": 65, "L": 90 }
+        },
+        {
+          "id": "chicken_pumpkin_comfort",
+          "name": "Chicken & Pumpkin Comfort Bowl",
+          "description": "Chicken with pumpkin cubes for a warm, tummy-friendly bowl.",
+          "prices": { "S": 190, "M": 320, "L": 510 },
+          "protein_g": { "XS": 17, "S": 39, "M": 63, "L": 88 }
+        },
+        {
+          "id": "chicken_carrot_gentle",
+          "name": "Chicken & Carrot Gentle Bowl",
+          "description": "Chicken with carrot slices—light, clean and easy to digest.",
+          "prices": { "S": 190, "M": 320, "L": 510 },
+          "protein_g": { "XS": 17, "S": 39, "M": 63, "L": 88 }
+        },
+        {
+          "id": "chicken_beans_energy",
+          "name": "Chicken & Beans Energy Bowl",
+          "description": "Chicken with green beans for extra fibre and steady energy.",
+          "prices": { "S": 200, "M": 340, "L": 540 },
+          "protein_g": { "XS": 18, "S": 40, "M": 65, "L": 90 }
+        },
+        {
+          "id": "chicken_sweet_potato",
+          "name": "Chicken & Sweet Potato Bowl",
+          "description": "Chicken with sweet potato cubes—comfort carbs with good fibre.",
+          "prices": { "S": 210, "M": 360, "L": 570 },
+          "protein_g": { "XS": 18, "S": 40, "M": 65, "L": 90 }
+        },
+        {
+          "id": "chicken_liver_boost",
+          "name": "Chicken Liver Boost Bowl",
+          "description": "Chicken with liver for a richer, iron-forward protein bowl.",
+          "prices": { "S": 220, "M": 380, "L": 600 },
+          "protein_g": { "XS": 19, "S": 42, "M": 68, "L": 95 }
+        },
+        {
+          "id": "chicken_egg_protein",
+          "name": "Chicken & Egg Protein Bowl",
+          "description": "Chicken bowl with egg for an extra protein punch (still gentle).",
+          "prices": { "S": 230, "M": 400, "L": 630 },
+          "protein_g": { "XS": 20, "S": 44, "M": 72, "L": 100 }
+        },
+        {
+          "id": "chicken_bone_broth",
+          "name": "Chicken Bone Broth Bowl",
+          "description": "Light chicken meal with extra broth—hydration + comfort.",
+          "prices": { "S": 170, "M": 280, "L": 450 },
+          "protein_g": { "XS": 16, "S": 36, "M": 58, "L": 82 }
+        }
+      ]
+    },
+    {
+      "id": "mutton_bowls",
+      "label": "Mutton Bowls",
+      "items": [
+        {
+          "id": "mutton_classic_rice",
+          "name": "Classic Mutton & Rice Bowl",
+          "description": "Chopped mutton with soft rice and veggies—strong, hearty protein.",
+          "prices": { "S": 260, "M": 440, "L": 700 },
+          "protein_g": { "XS": 17, "S": 38, "M": 62, "L": 88 }
+        },
+        {
+          "id": "mutton_pumpkin_strength",
+          "name": "Mutton & Pumpkin Strength Bowl",
+          "description": "Mutton with pumpkin for a balanced, strength-building bowl.",
+          "prices": { "S": 270, "M": 460, "L": 720 },
+          "protein_g": { "XS": 17, "S": 38, "M": 62, "L": 88 }
+        },
+        {
+          "id": "mutton_carrot_recovery",
+          "name": "Mutton & Carrot Recovery Bowl",
+          "description": "Mutton with carrot—clean and comforting for regular feeding.",
+          "prices": { "S": 270, "M": 460, "L": 720 },
+          "protein_g": { "XS": 17, "S": 38, "M": 62, "L": 88 }
+        },
+        {
+          "id": "mutton_beans_power",
+          "name": "Mutton & Beans Power Bowl",
+          "description": "Mutton with beans—higher fibre with a power-protein base.",
+          "prices": { "S": 280, "M": 480, "L": 750 },
+          "protein_g": { "XS": 18, "S": 40, "M": 65, "L": 92 }
+        },
+        {
+          "id": "mutton_liver_iron",
+          "name": "Mutton Liver Iron Bowl",
+          "description": "Mutton with liver—richer protein designed for stronger appetite days.",
+          "prices": { "S": 300, "M": 520, "L": 820 },
+          "protein_g": { "XS": 19, "S": 42, "M": 68, "L": 96 }
+        },
+        {
+          "id": "mutton_egg_protein",
+          "name": "Mutton & Egg Protein Bowl",
+          "description": "Mutton with egg—extra protein support for active dogs.",
+          "prices": { "S": 310, "M": 540, "L": 850 },
+          "protein_g": { "XS": 20, "S": 44, "M": 72, "L": 100 }
+        },
+        {
+          "id": "mutton_paya_slow",
+          "name": "Slow-Cooked Mutton Paya Bowl",
+          "description": "Slow-cooked paya style bowl with broth—comfort + nourishment.",
+          "prices": { "S": 280, "M": 480, "L": 760 },
+          "protein_g": { "XS": 16, "S": 36, "M": 58, "L": 84 }
+        },
+        {
+          "id": "mutton_bone_broth",
+          "name": "Mutton Bone Broth Bowl",
+          "description": "Light mutton bowl with extra broth—hydration + gentle feeding.",
+          "prices": { "S": 240, "M": 400, "L": 650 },
+          "protein_g": { "XS": 15, "S": 34, "M": 55, "L": 80 }
+        }
+      ]
+    },
+    {
+      "id": "fish_bowls",
+      "label": "Fish Bowls",
+      "subgroups": [
+        {
+          "id": "fish_local",
+          "label": "Local Fish",
+          "items": [
+            {
+              "id": "fish_sardine_omega",
+              "name": "Sardine & Rice Omega Bowl",
+              "description": "Sardines with rice and veggies—omega-rich and hearty.",
+              "prices": { "S": 200, "M": 340, "L": 540 },
+              "protein_g": { "XS": 16, "S": 36, "M": 58, "L": 82 }
+            },
+            {
+              "id": "fish_mackerel_power",
+              "name": "Mackerel Power Bowl",
+              "description": "Mackerel fillet with rice—clean protein and good fats.",
+              "prices": { "S": 210, "M": 360, "L": 570 },
+              "protein_g": { "XS": 16, "S": 36, "M": 58, "L": 82 }
+            }
+          ]
+        },
+        {
+          "id": "fish_mid",
+          "label": "Mid Fish",
+          "items": [
+            {
+              "id": "fish_basa_gentle",
+              "name": "Basa Gentle Digestion Bowl",
+              "description": "Soft basa fillet with rice—light and easy on the stomach.",
+              "prices": { "S": 260, "M": 440, "L": 700 },
+              "protein_g": { "XS": 15, "S": 34, "M": 55, "L": 78 }
+            },
+            {
+              "id": "fish_sole_light",
+              "name": "Sole Fish Light Protein Bowl",
+              "description": "Sole fillet bowl—clean, light protein with gentle veggies.",
+              "prices": { "S": 280, "M": 480, "L": 760 },
+              "protein_g": { "XS": 15, "S": 34, "M": 55, "L": 78 }
+            }
+          ]
+        },
+        {
+          "id": "fish_premium",
+          "label": "Premium Fish",
+          "items": [
+            {
+              "id": "fish_tuna_strength",
+              "name": "Tuna Strength Bowl",
+              "description": "Tuna bowl for stronger protein days—clean, premium fish.",
+              "prices": { "S": 320, "M": 560, "L": 900 },
+              "protein_g": { "XS": 17, "S": 38, "M": 62, "L": 88 }
+            },
+            {
+              "id": "fish_salmon_premium_coat",
+              "name": "Salmon Premium Coat Bowl",
+              "description": "Salmon bowl with gentle base—premium fats + clean protein.",
+              "prices": { "S": 380, "M": 680, "L": 1080 },
+              "protein_g": { "XS": 16, "S": 36, "M": 60, "L": 85 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "egg_bowls",
+      "label": "Egg Bowls",
+      "items": [
+        {
+          "id": "egg_scrambled_rice",
+          "name": "Scrambled Egg & Rice Bowl",
+          "description": "Soft scrambled eggs with rice—simple and quick digestion.",
+          "prices": { "S": 160, "M": 260, "L": 420 },
+          "protein_g": { "XS": 10, "S": 24, "M": 40, "L": 56 }
+        },
+        {
+          "id": "egg_white_lean",
+          "name": "Egg White Lean Bowl",
+          "description": "Egg whites with rice—leaner protein, very light bowl.",
+          "prices": { "S": 170, "M": 280, "L": 450 },
+          "protein_g": { "XS": 11, "S": 26, "M": 43, "L": 60 }
+        },
+        {
+          "id": "egg_pumpkin_soft",
+          "name": "Egg & Pumpkin Soft Bowl",
+          "description": "Eggs with pumpkin—soft, comforting, tummy-friendly.",
+          "prices": { "S": 180, "M": 300, "L": 480 },
+          "protein_g": { "XS": 10, "S": 24, "M": 40, "L": 56 }
+        },
+        {
+          "id": "egg_sweet_potato",
+          "name": "Egg & Sweet Potato Bowl",
+          "description": "Eggs with sweet potato—comfort carbs with gentle protein.",
+          "prices": { "S": 190, "M": 320, "L": 510 },
+          "protein_g": { "XS": 10, "S": 24, "M": 40, "L": 56 }
+        },
+        {
+          "id": "egg_veggie_mix",
+          "name": "Egg & Veggie Mix Bowl",
+          "description": "Eggs with mixed veggies—light, balanced, and clean.",
+          "prices": { "S": 180, "M": 300, "L": 480 },
+          "protein_g": { "XS": 10, "S": 24, "M": 40, "L": 56 }
+        },
+        {
+          "id": "egg_protein_booster",
+          "name": "Egg Protein Booster Bowl",
+          "description": "Egg-heavy bowl for extra protein support—simple and filling.",
+          "prices": { "S": 200, "M": 340, "L": 540 },
+          "protein_g": { "XS": 12, "S": 28, "M": 46, "L": 65 }
+        }
+      ]
+    },
+    {
+      "id": "paneer_tofu_bowls",
+      "label": "Paneer / Tofu Bowls",
+      "items": [
+        {
+          "id": "paneer_rice",
+          "name": "Paneer & Rice Bowl",
+          "description": "Paneer cubes with rice—simple vegetarian protein option.",
+          "prices": { "S": 220, "M": 380, "L": 600 },
+          "protein_g": { "XS": 9, "S": 22, "M": 38, "L": 54 }
+        },
+        {
+          "id": "paneer_pumpkin",
+          "name": "Paneer & Pumpkin Bowl",
+          "description": "Paneer with pumpkin—soft veg comfort bowl with protein.",
+          "prices": { "S": 230, "M": 400, "L": 630 },
+          "protein_g": { "XS": 9, "S": 22, "M": 38, "L": 54 }
+        },
+        {
+          "id": "paneer_beans",
+          "name": "Paneer & Beans Bowl",
+          "description": "Paneer with beans—higher fibre vegetarian protein bowl.",
+          "prices": { "S": 240, "M": 420, "L": 660 },
+          "protein_g": { "XS": 10, "S": 23, "M": 40, "L": 56 }
+        },
+        {
+          "id": "paneer_sweet_potato",
+          "name": "Paneer & Sweet Potato Bowl",
+          "description": "Paneer with sweet potato—comfort carbs with clean protein.",
+          "prices": { "S": 250, "M": 440, "L": 700 },
+          "protein_g": { "XS": 10, "S": 23, "M": 40, "L": 56 }
+        },
+        {
+          "id": "paneer_veggie_mix",
+          "name": "Paneer Veggie Mix Bowl",
+          "description": "Paneer with mixed veggies—balanced vegetarian bowl.",
+          "prices": { "S": 240, "M": 420, "L": 660 },
+          "protein_g": { "XS": 9, "S": 22, "M": 38, "L": 54 }
+        },
+        {
+          "id": "tofu_light_protein",
+          "name": "Tofu Light Protein Bowl",
+          "description": "Tofu with rice and veggies—lighter vegetarian protein choice.",
+          "prices": { "S": 210, "M": 360, "L": 570 },
+          "protein_g": { "XS": 7, "S": 18, "M": 32, "L": 46 }
+        }
+      ]
+    },
+    {
+      "id": "veggie_bowls",
+      "label": "Veggie Bowls",
+      "note": "Each veggie bowl supports Veg Only or Veg + Chicken toggle.",
+      "items": [
+        {
+          "id": "veg_pumpkin_rice",
+          "name": "Pumpkin & Rice Bowl",
+          "description": "Pumpkin comfort bowl with rice—soft, hydrating and gentle.",
+          "veg_only": {
+            "prices": { "S": 140, "M": 220, "L": 360 },
+            "protein_g": { "XS": 2, "S": 6, "M": 10, "L": 14 }
+          },
+          "add_chicken": {
+            "prices_add": { "S": 60, "M": 100, "L": 160 },
+            "protein_g_total": { "XS": 14, "S": 32, "M": 52, "L": 74 }
+          }
+        },
+        {
+          "id": "veg_carrot_rice",
+          "name": "Carrot & Rice Bowl",
+          "description": "Carrot and rice bowl—light, clean and easy digestion.",
+          "veg_only": {
+            "prices": { "S": 140, "M": 220, "L": 360 },
+            "protein_g": { "XS": 2, "S": 6, "M": 10, "L": 14 }
+          },
+          "add_chicken": {
+            "prices_add": { "S": 60, "M": 100, "L": 160 },
+            "protein_g_total": { "XS": 14, "S": 32, "M": 52, "L": 74 }
+          }
+        },
+        {
+          "id": "veg_beans_rice",
+          "name": "Beans & Rice Bowl",
+          "description": "Green beans bowl with rice—extra fibre, simple and clean.",
+          "veg_only": {
+            "prices": { "S": 150, "M": 240, "L": 390 },
+            "protein_g": { "XS": 3, "S": 7, "M": 11, "L": 15 }
+          },
+          "add_chicken": {
+            "prices_add": { "S": 60, "M": 100, "L": 160 },
+            "protein_g_total": { "XS": 15, "S": 33, "M": 53, "L": 75 }
+          }
+        },
+        {
+          "id": "veg_sweet_potato_energy",
+          "name": "Sweet Potato Energy Bowl",
+          "description": "Sweet potato bowl with rice—comfort carbs with fibre.",
+          "veg_only": {
+            "prices": { "S": 160, "M": 260, "L": 420 },
+            "protein_g": { "XS": 2, "S": 6, "M": 10, "L": 14 }
+          },
+          "add_chicken": {
+            "prices_add": { "S": 60, "M": 100, "L": 160 },
+            "protein_g_total": { "XS": 14, "S": 32, "M": 52, "L": 74 }
+          }
+        },
+        {
+          "id": "veg_lauki_soft",
+          "name": "Lauki (Bottle Gourd) Soft Bowl",
+          "description": "Lauki bowl with rice—very soft, hydration-forward comfort.",
+          "veg_only": {
+            "prices": { "S": 140, "M": 220, "L": 360 },
+            "protein_g": { "XS": 2, "S": 6, "M": 10, "L": 14 }
+          },
+          "add_chicken": {
+            "prices_add": { "S": 60, "M": 100, "L": 160 },
+            "protein_g_total": { "XS": 14, "S": 32, "M": 52, "L": 74 }
+          }
+        },
+        {
+          "id": "veg_mixed_comfort",
+          "name": "Mixed Veggie Comfort Bowl",
+          "description": "Mixed veggies with rice—balanced, gentle everyday bowl.",
+          "veg_only": {
+            "prices": { "S": 160, "M": 260, "L": 420 },
+            "protein_g": { "XS": 3, "S": 8, "M": 12, "L": 16 }
+          },
+          "add_chicken": {
+            "prices_add": { "S": 60, "M": 100, "L": 160 },
+            "protein_g_total": { "XS": 15, "S": 34, "M": 54, "L": 76 }
+          }
+        }
+      ]
+    }
+  ]
+}

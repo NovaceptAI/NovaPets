@@ -307,16 +307,16 @@ function Home() {
 
           <div className="gallery-grid">
             <div className="gallery-item card">
-              <img src={gallery1} alt="Cozy boarding space for cats" className="gallery-image" />
+              <img src={gallery1} alt="Cozy boarding space for cats" className="gallery-image" loading="lazy" />
             </div>
             <div className="gallery-item card">
-              <img src={gallery2} alt="Happy cat playing in our care" className="gallery-image" />
+              <img src={gallery2} alt="Happy cat playing in our care" className="gallery-image" loading="lazy" />
             </div>
             <div className="gallery-item card">
-              <img src={gallery3} alt="Fresh meal preparation for pets" className="gallery-image" />
+              <img src={gallery3} alt="Fresh meal preparation for pets" className="gallery-image" loading="lazy" />
             </div>
             <div className="gallery-item card">
-              <img src={gallery4} alt="Comfortable rest area for cats" className="gallery-image" />
+              <img src={gallery4} alt="Comfortable rest area for cats" className="gallery-image" loading="lazy" />
             </div>
           </div>
         </div>

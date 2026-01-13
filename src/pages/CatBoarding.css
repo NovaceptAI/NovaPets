@@ -1,6 +1,6 @@
 .boarding-hero {
   background: linear-gradient(135deg, var(--soft-yellow) 0%, var(--pastel-mustard) 100%);
-  padding: 4rem 0 3rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 .boarding-hero h1 {
@@ -25,7 +25,7 @@
 }
 
 .boarding-experience {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: white;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .daily-routine {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--warm-beige);
 }
 
@@ -109,7 +109,7 @@
 }
 
 .boarding-requirements {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 
@@ -154,7 +154,7 @@
 }
 
 .boarding-cta {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: white;
 }
 
@@ -199,7 +199,7 @@
 
 /* Gallery Section */
 .boarding-gallery {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 

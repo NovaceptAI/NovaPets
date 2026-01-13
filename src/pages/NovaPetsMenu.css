@@ -1,0 +1,136 @@
+.novapets-menu-page {
+  min-height: 70vh;
+  padding-bottom: 4rem;
+}
+
+.menu-hero {
+  background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--soft-yellow) 100%);
+  padding: 1.5rem 0 1.5rem;
+}
+
+.menu-hero h1 {
+  color: var(--muted-brown);
+}
+
+/* Toast Notification */
+.toast-notification {
+  position: fixed;
+  top: 100px;
+  right: 2rem;
+  background: linear-gradient(135deg, var(--olive-accent) 0%, #6b7b4d 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10001;
+  animation: slideInRight 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards;
+  font-weight: 500;
+  max-width: 300px;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .toast-notification {
+    top: 90px;
+    right: 1rem;
+    left: 1rem;
+    max-width: none;
+    text-align: center;
+  }
+}
+
+.menu-intro {
+  padding: 3rem 0;
+  background-color: var(--cream-white);
+}
+
+/* Food Builder Section */
+.food-builder-section {
+  padding: 2rem 0;
+  background-color: white;
+}
+
+.food-builder-section:nth-child(even) {
+  background-color: var(--cream-white);
+}
+
+/* Menu Info Section */
+.menu-info {
+  padding: 3rem 0;
+  background-color: var(--cream-white);
+}
+
+.info-box {
+  padding: 2.5rem;
+}
+
+.info-box h2 {
+  color: var(--muted-brown);
+  margin-bottom: 2rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.info-item {
+  text-align: center;
+}
+
+.info-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.info-item h4 {
+  color: var(--muted-brown);
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.info-item p {
+  color: var(--warm-grey);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .menu-hero {
+    padding: 1.5rem 1.5rem 2rem;
+  }
+
+  .menu-intro {
+    padding: 2rem 1.5rem;
+  }
+
+  .info-box {
+    padding: 2rem 1.5rem;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}

@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
 import './OrderCart.css';
 
-function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose }) {
+function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenChange }) {
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (onCartOpenChange) {
+      onCartOpenChange(isOpen);
+    }
+  }, [isOpen, onCartOpenChange]);
 
   // Calculate total
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const totalProtein = cartItems.reduce((sum, item) => sum + item.macros.protein_g, 0);
+  const totalProtein = cartItems.reduce((sum, item) => sum + (item.macros?.protein_g || 0), 0);
 
   // Get all available proteins (combining proteins, fish, eggs)
   const allProteins = {
@@ -67,50 +73,96 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose }) {
                     </button>
                   </div>
 
-                  <div className="cart-item-details">
-                    <div className="cart-item-row">
-                      <span className="cart-label">Protein:</span>
-                      <span className="cart-value">
-                        {getProteinLabel(item.selections.protein.type)} ({item.selections.protein.grams}g)
-                      </span>
+                  {/* Check if it's a menu item or custom meal */}
+                  {item.menuItem ? (
+                    /* Menu Item Display */
+                    <div className="cart-item-details">
+                      <div className="cart-item-row">
+                        <span className="cart-label">Item:</span>
+                        <span className="cart-value">{item.displayName}</span>
+                      </div>
+                      {item.description && (
+                        <div className="cart-item-row">
+                          <span className="cart-description">{item.description}</span>
+                        </div>
+                      )}
+                      <div className="cart-item-row">
+                        <span className="cart-label">Size:</span>
+                        <span className="cart-value">{item.displaySize}</span>
+                      </div>
+                      {item.toppers && (item.toppers.eggs > 0 || item.toppers.fruit) && (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Toppers:</span>
+                          <span className="cart-value">
+                            {item.toppers.eggs > 0 && `${item.toppers.eggs}x Egg${item.toppers.eggs > 1 ? 's' : ''}`}
+                            {item.toppers.eggs > 0 && item.toppers.fruit && ', '}
+                            {item.toppers.fruit && 'Fruit'}
+                          </span>
+                        </div>
+                      )}
                     </div>
+                  ) : (
+                    /* Custom Meal Display */
+                    <div className="cart-item-details">
+                      {/* Support both old (protein object) and new (proteins array) structure */}
+                      {item.selections.proteins && item.selections.proteins.length > 0 ? (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Protein{item.selections.proteins.length > 1 ? 's' : ''}:</span>
+                          <span className="cart-value">
+                            {item.selections.proteins.map((p, i) => (
+                              <span key={i}>
+                                {getProteinLabel(p.type)} ({p.grams}g)
+                                {i < item.selections.proteins.length - 1 ? ', ' : ''}
+                              </span>
+                            ))}
+                          </span>
+                        </div>
+                      ) : item.selections.protein?.type ? (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Protein:</span>
+                          <span className="cart-value">
+                            {getProteinLabel(item.selections.protein.type)} ({item.selections.protein.grams}g)
+                          </span>
+                        </div>
+                      ) : null}
 
-                    {item.selections.base?.type && item.selections.base?.grams > 0 && (
-                      <div className="cart-item-row">
-                        <span className="cart-label">Base:</span>
-                        <span className="cart-value">
-                          {getBaseLabel(item.selections.base.type)} ({item.selections.base.grams}g)
-                        </span>
-                      </div>
-                    )}
+                      {item.selections.base?.type && item.selections.base?.grams > 0 && (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Base:</span>
+                          <span className="cart-value">
+                            {getBaseLabel(item.selections.base.type)} ({item.selections.base.grams}g)
+                          </span>
+                        </div>
+                      )}
 
-                    {item.selections.vegetables && item.selections.vegetables.length > 0 && (
-                      <div className="cart-item-row">
-                        <span className="cart-label">Veggies:</span>
-                        <span className="cart-value">
-                          {item.selections.vegetables.map(v => `${v.grams}g`).join(', ')}
-                        </span>
-                      </div>
-                    )}
+                      {item.selections.vegetables && item.selections.vegetables.length > 0 && (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Veggies:</span>
+                          <span className="cart-value">
+                            {item.selections.vegetables.map(v => `${v.grams}g`).join(', ')}
+                          </span>
+                        </div>
+                      )}
 
-                    {item.selections.toppers?.broth_ml > 0 && (
-                      <div className="cart-item-row">
-                        <span className="cart-label">Broth:</span>
-                        <span className="cart-value">{item.selections.toppers.broth_ml}ml</span>
-                      </div>
-                    )}
+                      {item.selections.toppers?.broth_ml > 0 && (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Broth:</span>
+                          <span className="cart-value">{item.selections.toppers.broth_ml}ml</span>
+                        </div>
+                      )}
 
-                    {item.selections.toppers?.butter && (
-                      <div className="cart-item-row">
-                        <span className="cart-label">Butter:</span>
-                        <span className="cart-value">Yes</span>
-                      </div>
-                    )}
-                  </div>
+                      {item.selections.toppers?.butter && (
+                        <div className="cart-item-row">
+                          <span className="cart-label">Butter:</span>
+                          <span className="cart-value">Yes</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="cart-item-footer">
-                    <span className="cart-item-tier">{item.tier.label}</span>
-                    <span className="cart-item-protein">{item.macros.protein_g}g protein</span>
+                    {item.tier && <span className="cart-item-tier">{item.tier.label}</span>}
+                    {item.macros?.protein_g > 0 && <span className="cart-item-protein">{item.macros.protein_g}g protein</span>}
                     <span className="cart-item-price">₹{item.price}</span>
                   </div>
                 </div>
