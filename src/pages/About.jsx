@@ -6,29 +6,29 @@ function About() {
   const rescueStories = [
     {
       id: 1,
-      name: "Luna",
+      name: "Shifu",
       subtitle: "From Fear to Trust",
       before: "Found hiding under a car, injured and terrified",
-      journey: "Luna was brought to us with a badly infected paw and deep fear of humans. She wouldn't let anyone near her for the first three days. We gave her space, spoke softly, and never rushed. Slowly, she began to trust. First, she'd eat when we were in the room. Then, she'd tolerate gentle touches. After two months, she purred for the first time.",
-      after: "Luna was adopted by a patient family who understands her need for quiet and gentle handling. She now has a safe home and humans who respect her boundaries.",
+      journey: "Shifu was brought to us with a badly infected paw and deep fear of humans. She wouldn't let anyone near her for the first three days. We gave her space, spoke softly, and never rushed. Slowly, she began to trust. First, she'd eat when we were in the room. Then, she'd tolerate gentle touches. After two months, she purred for the first time.",
+      after: "Shifu was adopted by a patient family who understands her need for quiet and gentle handling. She now has a safe home and humans who respect her boundaries.",
       lesson: "Healing takes time. Trust can't be forced."
     },
     {
       id: 2,
-      name: "Milo",
+      name: "Mau",
       subtitle: "Second Chances",
       before: "Abandoned as a kitten, malnourished and weak",
-      journey: "Milo was found in a cardboard box outside a market. He was barely three weeks old, dehydrated, and struggling to survive. We bottle-fed him every two hours, kept him warm, and watched over him through long nights. There were moments we weren't sure he'd make it. But he fought. And we fought with him.",
-      after: "Today, Milo is a healthy, playful cat living with a family that adores him. He's proof that fragile beginnings don't define the future.",
+      journey: "Mau was found in a cardboard box outside a market. He was barely three weeks old, dehydrated, and struggling to survive. We bottle-fed him every two hours, kept him warm, and watched over him through long nights. There were moments we weren't sure he'd make it. But he fought. And we fought with him.",
+      after: "Today, Mau is a healthy, playful cat living with a family that adores him. He's proof that fragile beginnings don't define the future.",
       lesson: "Every life is worth fighting for."
     },
     {
       id: 3,
-      name: "Ginger",
+      name: "Timori",
       subtitle: "A Mother's Strength",
       before: "Pregnant stray, seeking shelter during monsoon",
-      journey: "Ginger showed up at our door during heavy rain, pregnant and exhausted. We brought her in, gave her a warm, quiet space, and let her settle. She gave birth to four kittens a week later. We watched her care for them with the kind of patience and gentleness that reminded us why this work matters.",
-      after: "All four kittens were adopted into loving homes. Ginger, after months of care and trust-building, was adopted by a retired couple who gives her the peaceful life she deserves.",
+      journey: "Timori showed up at our door during heavy rain, pregnant and exhausted. We brought her in, gave her a warm, quiet space, and let her settle. She gave birth to four kittens a week later. We watched her care for them with the kind of patience and gentleness that reminded us why this work matters.",
+      after: "All four kittens were adopted into loving homes. Timori, after months of care and trust-building, was adopted by a retired couple who gives her the peaceful life she deserves.",
       lesson: "Compassion multiplies. One rescue became five lives saved."
     },
     {
@@ -80,34 +80,34 @@ function About() {
 
           <div className="philosophy-grid">
             <div className="philosophy-card card-soft">
-              <h3>Animals First, Always</h3>
+              <h3>Natural Over Processed</h3>
               <p>
-                Every policy, every service, every interaction is designed around what's best
-                for the animal—not what's most convenient for us.
+                Fresh, real food cooked daily. No preservatives, no chemicals, no compromises.
+                If it's not natural, it doesn't belong in their diet.
               </p>
             </div>
 
             <div className="philosophy-card card-soft">
-              <h3>Dignity Over Convenience</h3>
+              <h3>Quality Over Convenience</h3>
               <p>
-                We don't rush. We don't cut corners. We believe that care takes time,
-                and every animal deserves that time.
+                Fresh food is harder. Daily cooking is harder. But we choose what's right
+                over what's easy. Every meal matters, every ingredient counts.
               </p>
             </div>
 
             <div className="philosophy-card card-soft">
-              <h3>Patience & Empathy</h3>
+              <h3>Transparency & Trust</h3>
               <p>
-                Some animals need more time to trust. Some need special handling.
-                We meet them where they are, with patience and understanding.
+                You deserve to know exactly what goes into your pet's bowl. Real ingredients,
+                measured portions, honest pricing. No hidden additives, no marketing fluff.
               </p>
             </div>
 
             <div className="philosophy-card card-soft">
-              <h3>Home, Not a Facility</h3>
+              <h3>Home-Cooked with Care</h3>
               <p>
-                We're not a clinical operation. We're a home. The environment we create
-                is warm, calm, and safe—the way a home should be.
+                We're not a factory or warehouse. We cook in a real kitchen with the same
+                attention you'd give your own meals—because your pet deserves that respect.
               </p>
             </div>
           </div>
@@ -183,24 +183,31 @@ function About() {
             
             <div className="founder-intro">
               <div className="founder-image-placeholder">
-                <span className="placeholder-icon">👤🐱</span>
-                <p className="placeholder-text">Founder with rescue cat</p>
+                <img src="/images/pets/founder.png" alt="Founder with rescue cat" className="founder-image" />
               </div>
               <div className="founder-text">
                 <h3>Why I Started This</h3>
                 <p>
-                  NovaPets didn't start as a business plan. It started with a cat I found
-                  on a rainy night in South Delhi, injured and scared.
+                  NovaPets didn't start as a business plan. It started with serving dogs and cats on the streets
                 </p>
                 <p>
-                  I took her home. I didn't know much about cats then, but I learned. I learned
-                  patience. I learned that trust takes time. I learned that some beings just need
-                  someone to care without expecting anything in return.
+                  I have 5 kids of my own. 2 street dogs, Shuri and Phoebe. And 3 cats - Shifu, Mau and Timori.
+                  Both my dogs are 5 years old and the eldest kitty is 4 years old. I welcomed my eldest dog Shuri 
+                  into my life when I was staying alone in Faridabad for work. She was a street puppy then,
+                  and I took her in. Shuri saved my life in more ways than one—she was my companion through lonely nights
+                  and stressful days.
                 </p>
                 <p>
-                  That one rescue turned into many. Friends started asking if I could board their
-                  cats. Neighbors asked if I could help feed strays. Before I knew it, this became
-                  more than a hobby—it became a calling.
+                  A few years later, Phoebe came into my life when I found her abandoned
+                  near my next home in South Delhi. She was just a tiny pup, shivering and scared. I couldn't leave her there.
+                  She took care of me as much as I took care of her. 
+                </p>
+                <p>
+                  My cats came into my life in similar ways—each with their own story of rescue and recovery.
+                  They taught me patience, empathy, and the profound joy that comes from helping a vulnerable creature heal.  
+                  Thats when I realized I wanted to do more than just care for my own pets. 
+                  I wanted to create a space where other animals could find the same love and care.
+                  And NovaPets was born.
                 </p>
               </div>
             </div>
@@ -232,10 +239,28 @@ function About() {
             <h2 className="text-center">What I Believe</h2>
             <div className="beliefs-list">
               <div className="belief-item">
-                <h3>Every Animal Has a Story</h3>
+                <h3>Every Animal Deserves Natural Food</h3>
                 <p>
-                  Some are abandoned. Some are traumatized. Some just need a safe space for a while.
-                  I treat each one with the respect their story deserves.
+                  Not processed. Not preserved. Not pumped with chemicals. Real ingredients,
+                  cooked fresh, the way nature intended. If it can sit on a shelf for months,
+                  it doesn't belong in their bowl.
+                </p>
+              </div>
+
+              <div className="belief-item">
+                <h3>Stop the Preservatives</h3>
+                <p>
+                  Shelf-stable pet food means preservatives. Preservatives mean compromised nutrition.
+                  Fresh food might be harder to make, harder to store, harder to deliver—but it's
+                  what's right.
+                </p>
+              </div>
+
+              <div className="belief-item">
+                <h3>Stop the Chemicals</h3>
+                <p>
+                  No artificial colors. No flavor enhancers. No synthetic additives. Just chicken,
+                  rice, vegetables, and care. If you wouldn't eat it, why feed it to them?
                 </p>
               </div>
 
@@ -243,14 +268,15 @@ function About() {
                 <h3>Care Can't Be Rushed</h3>
                 <p>
                   I could take in more animals, run things faster, maximize profit. But that's not
-                  what this is about. Quality care takes time, and I refuse to compromise on that.
+                  what this is about. Quality care—whether food or homecare—takes time, and I refuse
+                  to compromise on that.
                 </p>
               </div>
 
               <div className="belief-item">
                 <h3>Trust Is Earned</h3>
                 <p>
-                  When you leave your pet with someone, you're trusting them with family.
+                  When you trust me with your pet's food or their homecare, you're trusting me with family.
                   I take that seriously. I send updates. I answer questions. I keep my promises.
                 </p>
               </div>
@@ -258,8 +284,8 @@ function About() {
               <div className="belief-item">
                 <h3>Compassion Is Non-Negotiable</h3>
                 <p>
-                  Whether it's a boarded cat or a street dog, every animal gets the same level
-                  of care and respect. Compassion doesn't have a price tag.
+                  Whether it's a meal I cook or a rescue I care for, every animal gets the same level
+                  of attention and respect. Compassion doesn't have a price tag.
                 </p>
               </div>
             </div>

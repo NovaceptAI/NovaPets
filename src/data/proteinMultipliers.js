@@ -19,6 +19,10 @@ const proteinMultipliers = {
       label: "Chicken Leg",
       multiplier: 1.15
     },
+    chicken_liver: {
+      label: "Chicken Liver",
+      multiplier: 0.85
+    },
 
     sardines: {
       label: "Sardines",
@@ -52,20 +56,24 @@ const proteinMultipliers = {
 
     goat_lean: {
       label: "Goat / Lean Mutton",
-      multiplier: 1.6
+      multiplier: 2.0
     },
     lamb_fatty: {
       label: "Fatty Mutton",
-      multiplier: 1.4
+      multiplier: 1.8
+    },
+    mutton_liver: {
+      label: "Mutton Liver",
+      multiplier: 1.9
     },
 
     egg_whole: {
       label: "Whole Egg",
-      multiplier: 0.9
+      multiplier: 0.4
     },
     egg_white: {
       label: "Egg White",
-      multiplier: 1.0
+      multiplier: 0.35
     }
   }
 };

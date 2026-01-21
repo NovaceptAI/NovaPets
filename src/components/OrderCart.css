@@ -60,10 +60,10 @@
 /* Cart Sidebar */
 .cart-sidebar {
   position: fixed;
-  top: 0;
+  top: 3.75rem;
   right: 0;
   width: 420px;
-  height: 100vh;
+  height: calc(100vh - 3.75rem);
   background-color: white;
   box-shadow: -4px 0 12px rgba(0, 0, 0, 0.2);
   z-index: 10002;
@@ -286,7 +286,8 @@
 /* Responsive Design */
 @media (max-width: 640px) {
   .cart-sidebar {
-    width: 100%;
+    width: 90%;
+    max-width: 400px;
   }
 
   .cart-float-button {

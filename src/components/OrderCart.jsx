@@ -88,7 +88,7 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenCha
                       )}
                       <div className="cart-item-row">
                         <span className="cart-label">Size:</span>
-                        <span className="cart-value">{item.displaySize}</span>
+                        <span className="cart-value">{item.displaySize} - ₹{item.basePrice}</span>
                       </div>
                       {item.toppers && (item.toppers.eggs > 0 || item.toppers.fruit) && (
                         <div className="cart-item-row">
@@ -97,6 +97,7 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenCha
                             {item.toppers.eggs > 0 && `${item.toppers.eggs}x Egg${item.toppers.eggs > 1 ? 's' : ''}`}
                             {item.toppers.eggs > 0 && item.toppers.fruit && ', '}
                             {item.toppers.fruit && 'Fruit'}
+                            {' '}- ₹{item.topperPrice || 0}
                           </span>
                         </div>
                       )}

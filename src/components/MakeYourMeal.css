@@ -128,8 +128,8 @@
 /* Ingredient Grid with Button Boxes */
 .ingredient-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.75rem;
   margin-bottom: 1.5rem;
 }
 
@@ -137,14 +137,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1rem;
+  gap: 0.35rem;
+  padding: 0.75rem 0.5rem;
   background: white;
-  border: 2px solid #E8DCC8;
-  border-radius: 12px;
+  border: 1.5px solid #E8DCC8;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
-  min-height: 110px;
+  min-height: 90px;
 }
 
 .ingredient-box:hover {
@@ -160,13 +160,13 @@
 }
 
 .ingredient-icon {
-  font-size: 2.5rem;
+  font-size: 2rem;
   line-height: 1;
 }
 
 .ingredient-label {
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: #3C3229;
   text-align: center;
   line-height: 1.2;
@@ -419,6 +419,41 @@
   border-radius: var(--radius-sm);
 }
 
+/* Protein Items (using veggie-item class) */
+.veggie-item {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background-color: white;
+  border: 1.5px solid #E8DCC8;
+  border-radius: var(--radius-sm);
+}
+
+.veggie-item:first-child {
+  margin-bottom: 1.75rem;
+}
+
+.veggie-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+}
+
+.protein-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  background-color: var(--olive-accent);
+  color: white;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
 .veg-header {
   display: flex;
   justify-content: space-between;
@@ -456,7 +491,7 @@
 }
 
 .topper-label {
-  display: block;
+  display: inline-block;
   font-size: 0.95rem;
   color: var(--muted-brown);
   margin-bottom: 0.5rem;
@@ -464,7 +499,7 @@
 }
 
 .topper-options {
-  display: flex;
+  display: inline-flex;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
@@ -496,6 +531,7 @@
 .topper-checkbox {
   margin-right: 0.5rem;
   cursor: pointer;
+  width: auto;
 }
 
 /* Meal Output - Right Side */
@@ -544,9 +580,24 @@
 }
 
 .ingredients-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 0.5rem 0;
   color: var(--charcoal-text);
   font-size: 0.95rem;
+  border-bottom: 1px solid #f5f3f0;
+}
+
+.ingredients-list li:last-child {
+  border-bottom: none;
+}
+
+.ingredient-price {
+  font-weight: 600;
+  color: var(--olive-accent);
+  margin-left: 1rem;
+  white-space: nowrap;
 }
 
 .macros-note {

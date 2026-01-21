@@ -59,11 +59,8 @@ function NovaPetsMenu() {
   return (
     <div className="novapets-menu-page">
       <section className="menu-hero">
-        <div className="container container-narrow">
-          <h1 className="text-center">NovaPets Menu</h1>
-          <p className="subtitle text-center">
-            Pre-designed balanced bowls — pick your size, choose your protein
-          </p>
+        <div className="container">
+          <h2 className="menu-header">Daily Nutrition Bowls</h2>
         </div>
       </section>
 

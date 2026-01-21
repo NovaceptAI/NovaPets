@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
+import proteinMultipliers from '../data/proteinMultipliers';
 import { calculateMacros, classifyProteinTier, calculatePrice } from '../utils/foodCalculations';
+import PricingChart from './PricingChart';
 import './MakeYourMeal.css';
 
 function MakeYourMeal({ onOrderClick }) {
@@ -15,9 +17,10 @@ function MakeYourMeal({ onOrderClick }) {
   const [tier, setTier] = useState(null);
   const [totalPrice, setTotalPrice] = useState(0);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [showPricing, setShowPricing] = useState(false);
 
   // Quick buttons for protein grams
-  const proteinQuickButtons = [50, 100, 150, 200, 250, 300, 400, 500];
+  const proteinQuickButtons = [100, 150, 200, 250, 300, 400, 500];
 
   // Recalculate macros and price whenever selections change
   useEffect(() => {
@@ -114,6 +117,22 @@ function MakeYourMeal({ onOrderClick }) {
   const handleButterToggle = () => {
     setSelections(prev => ({ ...prev, toppers: { ...prev.toppers, butter: !prev.toppers.butter } }));
   };
+
+  // Calculate individual ingredient prices
+  const calculateProteinPrice = (type, grams) => {
+    const multiplier = proteinMultipliers.multipliers[type]?.multiplier || 1.0;
+    const baseRate = proteinMultipliers.base_rate;
+    return Math.round((grams / 100) * baseRate * multiplier);
+  };
+
+  const calculateBasePrice = (grams) => {
+    return Math.round(grams * 0.04); // ₹1 per 25g = ₹0.04 per gram
+  };
+
+  const calculateVegPrice = (grams) => {
+    return Math.round(grams * 0.04); // ₹1 per 25g = ₹0.04 per gram
+  };
+
   const allProteins = {
     ...ingredientMacros.proteins,
     ...ingredientMacros.fish,
@@ -130,6 +149,13 @@ function MakeYourMeal({ onOrderClick }) {
 
   return (
     <div className="make-your-meal">
+      {/* Pricing Info Button */}
+      <button className="info-button" onClick={() => setShowPricing(true)} title="View Pricing Guide">
+        <span>ℹ️</span>
+      </button>
+
+      {/* Pricing Chart Modal */}
+      <PricingChart isOpen={showPricing} onClose={() => setShowPricing(false)} />
       <div className="meal-builder-container">
         {/* Left Side - Builder Steps */}
         <div className="builder-steps">
@@ -147,6 +173,7 @@ function MakeYourMeal({ onOrderClick }) {
                 return (
                 <div key={index} className="veggie-item">
                   <div className="veggie-header">
+                    <span className="protein-number">{index + 1}</span>
                     <span className="veg-label">{allProteins[protein.type]?.label}</span>
                     <button onClick={() => handleProteinRemove(index)} className="remove-veg-btn">×</button>
                   </div>
@@ -366,21 +393,42 @@ function MakeYourMeal({ onOrderClick }) {
                 <div className="output-section">
                   <h4>Ingredients</h4>
                   <ul className="ingredients-list">
-                    {selections.proteins.map((protein, index) => (
-                      protein.grams > 0 && (
-                        <li key={index}>{allProteins[protein.type]?.label}: {protein.grams}g</li>
-                      )
-                    ))}
+                    {selections.proteins.map((protein, index) => {
+                      const proteinPrice = protein.grams > 0 ? calculateProteinPrice(protein.type, protein.grams) : 0;
+                      return protein.grams > 0 && (
+                        <li key={index}>
+                          <span>{allProteins[protein.type]?.label} (Raw): {protein.grams}g</span>
+                          <span className="ingredient-price">₹{proteinPrice}</span>
+                        </li>
+                      );
+                    })}
                     {selections.base.type && selections.base.grams > 0 && (
-                      <li>{ingredientMacros.bases[selections.base.type]?.label}: {selections.base.grams}g</li>
+                      <li>
+                        <span>{ingredientMacros.bases[selections.base.type]?.label} (Raw): {selections.base.grams}g</span>
+                        <span className="ingredient-price">₹{calculateBasePrice(selections.base.grams)}</span>
+                      </li>
                     )}
-                    {selections.vegetables.map((veg, index) => (
-                      veg.grams > 0 && (
-                        <li key={index}>{ingredientMacros.vegetables[veg.type]?.label}: {veg.grams}g</li>
-                      )
-                    ))}
-                    {selections.toppers.broth_ml > 0 && <li>Bone Broth: {selections.toppers.broth_ml}ml</li>}
-                    {selections.toppers.butter && <li>Butter: Yes</li>}
+                    {selections.vegetables.map((veg, index) => {
+                      const vegPrice = veg.grams > 0 ? calculateVegPrice(veg.grams) : 0;
+                      return veg.grams > 0 && (
+                        <li key={index}>
+                          <span>{ingredientMacros.vegetables[veg.type]?.label} (Raw): {veg.grams}g</span>
+                          <span className="ingredient-price">₹{vegPrice}</span>
+                        </li>
+                      );
+                    })}
+                    {selections.toppers.broth_ml > 0 && (
+                      <li>
+                        <span>Bone Broth: {selections.toppers.broth_ml}ml</span>
+                        <span className="ingredient-price">FREE</span>
+                      </li>
+                    )}
+                    {selections.toppers.butter && (
+                      <li>
+                        <span>Butter: Yes</span>
+                        <span className="ingredient-price">₹10</span>
+                      </li>
+                    )}
                   </ul>
                 </div>
 

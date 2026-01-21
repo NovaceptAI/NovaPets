@@ -1,11 +1,45 @@
 import { useState } from 'react';
 import menuData from '../../NOVAPETS_MENU.json';
+import PricingChart from './PricingChart';
+import CustomizationModal from './CustomizationModal';
+import ItemDetailModal from './ItemDetailModal';
 import './NovaPetsMenuDisplay.css';
 
 function NovaPetsMenuDisplay({ onAddToCart }) {
   const [selectedSize, setSelectedSize] = useState(menuData.ui_rules.default_size);
   const [selectedItems, setSelectedItems] = useState({});
-  const [selectedToppers, setSelectedToppers] = useState({});
+  const [showPricing, setShowPricing] = useState(false);
+  const [customizationModal, setCustomizationModal] = useState(null);
+  const [detailModal, setDetailModal] = useState(null);
+
+  // Helper function to get item image
+  const getItemImage = (itemId, categoryId) => {
+    // Return path to actual image - will be replaced by placeholder on error
+    return `/images/menu-items/${itemId}.jpg`;
+  };
+
+  // Helper function to get placeholder image
+  const getPlaceholderImage = (itemId, categoryId) => {
+    const colors = {
+      chicken_bowls: '#FFA726',
+      mutton_bowls: '#EF5350',
+      fish_bowls: '#42A5F5',
+      egg_bowls: '#FDD835',
+      paneer_tofu_bowls: '#66BB6A',
+      veggie_bowls: '#8BC34A'
+    };
+    const bgColor = colors[categoryId] || '#9E9E9E';
+    return `https://placehold.co/400x400/${bgColor.slice(1)}/FFF?text=${encodeURIComponent(itemId.split('_')[0].toUpperCase())}`;
+  };
+
+  const openCustomizationModal = (item, categoryId) => {
+    setDetailModal(null); // Close detail modal if open
+    setCustomizationModal({ item, categoryId });
+  };
+
+  const openDetailModal = (item, categoryId) => {
+    setDetailModal({ item, categoryId });
+  };
 
   const handleAddItem = (categoryId, itemId, itemName, item, price, proteinG, description) => {
     // Calculate topper additions
@@ -23,6 +57,10 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
       totalPrice += menuData.toppers.fruit_toppers.price_per_addon;
     }
 
+    const basePrice = price;
+    const topperPrice = (toppers.eggs * menuData.toppers.boiled_egg.price_per_egg) + 
+                        (toppers.fruit ? menuData.toppers.fruit_toppers.price_per_addon : 0);
+
     const cartItem = {
       categoryId,
       itemId,
@@ -31,6 +69,8 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
       size: selectedSize,
       sizeLabel: menuData.size_model.sizes[selectedSize].label,
       price: totalPrice,
+      basePrice: basePrice,
+      topperPrice: topperPrice,
       quantity: 1,
       toppers: toppers,
       // Add selections and macros structure expected by OrderCart
@@ -109,44 +149,35 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
 
   return (
     <div className="novapets-menu-display">
-      {/* Fixed Size Selector - Right Side */}
-      <div className="size-selector-fixed">
-        <div className="size-selector-header">Bowl Size</div>
-        {Object.entries(menuData.size_model.sizes).map(([key, size]) => (
-          <button
-            key={key}
-            className={`size-btn-fixed ${selectedSize === key ? 'active' : ''}`}
-            onClick={() => setSelectedSize(key)}
-          >
-            <div className="size-label-fixed">{key}</div>
-            <div className="size-grams-fixed">{size.grams}g</div>
-          </button>
-        ))}
-      </div>
+      {/* Pricing Info Button */}
+      <button className="info-button" onClick={() => setShowPricing(true)} title="View Pricing Guide">
+        <span>ℹ️</span>
+      </button>
 
-      {/* Category Navigation Cards */}
-      <div className="category-nav-section">
-        <div className="container">
-          <h2 className="text-center mb-3">Choose Your Category</h2>
-          <div className="category-nav-grid">
-            {menuData.categories.map((category) => (
-              <button
-                key={category.id}
-                className="category-nav-card"
-                onClick={() => scrollToCategory(category.id)}
-              >
-                <div className="category-icon">
-                  {category.id === 'chicken_bowls' && '🐔'}
-                  {category.id === 'mutton_bowls' && '🐑'}
-                  {category.id === 'fish_bowls' && '🐟'}
-                  {category.id === 'egg_bowls' && '🥚'}
-                  {category.id === 'paneer_tofu_bowls' && '🧀'}
-                  {category.id === 'veggie_bowls' && '🥕'}
-                </div>
-                <div className="category-name">{category.label}</div>
-              </button>
-            ))}
-          </div>
+      {/* Pricing Chart Modal */}
+      <PricingChart isOpen={showPricing} onClose={() => setShowPricing(false)} />
+      
+      {/* Category Navigation - Right Sidebar */}
+      <div className="category-sidebar-fixed">
+        <div className="category-sidebar-header">Categories</div>
+        <div className="category-sidebar-grid">
+          {menuData.categories.map((category) => (
+            <button
+              key={category.id}
+              className="category-sidebar-btn"
+              onClick={() => scrollToCategory(category.id)}
+            >
+              <span className="category-icon-sidebar">
+                {category.id === 'chicken_bowls' && '🐔'}
+                {category.id === 'mutton_bowls' && '🐑'}
+                {category.id === 'fish_bowls' && '🐟'}
+                {category.id === 'egg_bowls' && '🥚'}
+                {category.id === 'paneer_tofu_bowls' && '🧀'}
+                {category.id === 'veggie_bowls' && '🥕'}
+              </span>
+              <span className="category-name-sidebar">{category.label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -160,6 +191,31 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
           <p className="cooking-note">
             <em>Cooked without: onion, garlic, spices, oil, or salt</em>
           </p>
+        </div>
+      </div>
+
+      {/* Mobile Category Navigation */}
+      <div className="mobile-category-nav">
+        <div className="container">
+          <div className="mobile-category-scroll">
+            {menuData.categories.map((category) => (
+              <button
+                key={category.id}
+                className="mobile-category-btn"
+                onClick={() => scrollToCategory(category.id)}
+              >
+                <span className="mobile-cat-icon">
+                  {category.id === 'chicken_bowls' && '\ud83d\udc14'}
+                  {category.id === 'mutton_bowls' && '\ud83d\udc11'}
+                  {category.id === 'fish_bowls' && '\ud83d\udc1f'}
+                  {category.id === 'egg_bowls' && '\ud83e\udd5a'}
+                  {category.id === 'paneer_tofu_bowls' && '\ud83e\uddc0'}
+                  {category.id === 'veggie_bowls' && '\ud83e\udd55'}
+                </span>
+                <span className="mobile-cat-label">{category.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -184,49 +240,29 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                       <div className="menu-items-grid">
                         {availableItems.map((item) => {
                         const price = getItemPrice(item);
-                        const proteinG = getItemProtein(item);
-                        const topperKey = `${category.id}_${item.id}`;
-                        const toppers = selectedToppers[topperKey] || { eggs: 0, fruit: false };
-                        const maxEggs = menuData.toppers.boiled_egg.max_per_size[selectedSize] || 0;
                         
                         return (
-                          <div key={item.id} className="menu-item card">
-                            <h4>{item.name}</h4>
-                            {item.description && <p className="item-description">{item.description}</p>}
-                            <div className="item-price">₹{price}</div>
-                            
-                            {/* Toppers */}
-                            {maxEggs > 0 && (
-                              <div className="topper-section">
-                                <label className="topper-label">
-                                  🥚 Eggs (+₹{menuData.toppers.boiled_egg.price_per_egg} each)
-                                  <input 
-                                    type="number" 
-                                    min="0" 
-                                    max={maxEggs}
-                                    value={toppers.eggs}
-                                    onChange={(e) => handleTopperChange(category.id, item.id, 'eggs', parseInt(e.target.value) || 0)}
-                                    className="topper-input"
-                                  />
-                                </label>
-                              </div>
-                            )}
-                            <div className="topper-section">
-                              <label className="topper-checkbox">
-                                <input 
-                                  type="checkbox"
-                                  checked={toppers.fruit}
-                                  onChange={(e) => handleTopperChange(category.id, item.id, 'fruit', e.target.checked)}
+                          <div key={item.id} className="menu-item-compact">
+                            <div className="item-card-content" onClick={() => openDetailModal(item, category.id)}>
+                              <div className="item-thumbnail">
+                                <img 
+                                  src={getItemImage(item.id, category.id)} 
+                                  alt={item.name}
+                                  className="item-image"
+                                  onError={(e) => e.target.src = getPlaceholderImage(item.id, category.id)}
                                 />
-                                🍓 Fruit (+₹{menuData.toppers.fruit_toppers.price_per_addon})
-                              </label>
+                              </div>
+                              <h4 className="item-name">{item.name}</h4>
+                              <div className="item-price-compact">₹{price}</div>
                             </div>
-                            
                             <button
-                              className="btn btn-primary btn-small"
-                              onClick={() => handleAddItem(category.id, item.id, item.name, item, price, proteinG, item.description)}
+                              className="btn-add-compact"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openCustomizationModal(item, category.id);
+                              }}
                             >
-                              Add to Cart
+                              ADD
                             </button>
                           </div>
                         );
@@ -244,69 +280,30 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                                         menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id);
                     
                     const vegPrice = isXSEligible ? menuData.xs_pricing_policy.flat_price : (item.veg_only.prices[selectedSize] || 0);
-                    const chickenAddPrice = isXSEligible ? 0 : (item.add_chicken.prices_add[selectedSize] || 0);
-                    const vegProtein = item.veg_only.protein_g[selectedSize] || 0;
-                    const chickenProtein = item.add_chicken.protein_g_total[selectedSize] || 0;
-                    const topperKey = `${category.id}_${item.id}`;
-                    const toppers = selectedToppers[topperKey] || { eggs: 0, fruit: false };
-                    const maxEggs = menuData.toppers.boiled_egg.max_per_size[selectedSize] || 0;
 
                     return (
-                      <div key={item.id} className="menu-item card veggie-item">
-                        <h4>{item.name}</h4>
-                        {item.description && <p className="item-description">{item.description}</p>}
-                        <div className="veggie-prices">
-                          <div className="price-option">
-                            <span className="price-label">Veg Only:</span>
-                            <span className="item-price">₹{vegPrice}</span>
-                          </div>
-                          <div className="price-option">
-                            <span className="price-label">+ Chicken:</span>
-                            <span className="item-price">+₹{chickenAddPrice}</span>
-                          </div>
-                        </div>
-                        
-                        {/* Toppers */}
-                        {maxEggs > 0 && (
-                          <div className="topper-section">
-                            <label className="topper-label">
-                              🥚 Eggs (+₹{menuData.toppers.boiled_egg.price_per_egg} each)
-                              <input 
-                                type="number" 
-                                min="0" 
-                                max={maxEggs}
-                                value={toppers.eggs}
-                                onChange={(e) => handleTopperChange(category.id, item.id, 'eggs', parseInt(e.target.value) || 0)}
-                                className="topper-input"
-                              />
-                            </label>
-                          </div>
-                        )}
-                        <div className="topper-section">
-                          <label className="topper-checkbox">
-                            <input 
-                              type="checkbox"
-                              checked={toppers.fruit}
-                              onChange={(e) => handleTopperChange(category.id, item.id, 'fruit', e.target.checked)}
+                      <div key={item.id} className="menu-item-compact">
+                        <div className="item-card-content" onClick={() => openDetailModal(item, category.id)}>
+                          <div className="item-thumbnail">
+                            <img 
+                              src={getItemImage(item.id, category.id)} 
+                              alt={item.name}
+                              className="item-image"
+                              onError={(e) => e.target.src = getPlaceholderImage(item.id, category.id)}
                             />
-                            🍓 Fruit (+₹{menuData.toppers.fruit_toppers.price_per_addon})
-                          </label>
+                          </div>
+                          <h4 className="item-name">{item.name}</h4>
+                          <div className="item-price-compact">₹{vegPrice}</div>
                         </div>
-                        
-                        <div className="veggie-buttons">
-                          <button
-                            className="btn btn-secondary btn-small"
-                            onClick={() => handleAddItem(category.id, item.id, `${item.name} (Veg)`, item, vegPrice, vegProtein, item.description)}
-                          >
-                            Veg Only
-                          </button>
-                          <button
-                            className="btn btn-primary btn-small"
-                            onClick={() => handleAddItem(category.id, item.id, `${item.name} (+ Chicken)`, item, vegPrice + chickenAddPrice, chickenProtein, item.description)}
-                          >
-                            + Chicken
-                          </button>
-                        </div>
+                        <button
+                          className="btn-add-compact"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openCustomizationModal(item, category.id);
+                          }}
+                        >
+                          ADD
+                        </button>
                       </div>
                     );
                   })}
@@ -316,49 +313,29 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                 <div className="menu-items-grid">
                   {category.items.filter(item => isItemAvailableForSize(item)).map((item) => {
                     const price = getItemPrice(item);
-                    const proteinG = getItemProtein(item);
-                    const topperKey = `${category.id}_${item.id}`;
-                    const toppers = selectedToppers[topperKey] || { eggs: 0, fruit: false };
-                    const maxEggs = menuData.toppers.boiled_egg.max_per_size[selectedSize] || 0;
                     
                     return (
-                      <div key={item.id} className="menu-item card">
-                        <h4>{item.name}</h4>
-                        {item.description && <p className="item-description">{item.description}</p>}
-                        <div className="item-price">₹{price}</div>
-                        
-                        {/* Toppers */}
-                        {maxEggs > 0 && (
-                          <div className="topper-section">
-                            <label className="topper-label">
-                              🥚 Eggs (+₹{menuData.toppers.boiled_egg.price_per_egg} each)
-                              <input 
-                                type="number" 
-                                min="0" 
-                                max={maxEggs}
-                                value={toppers.eggs}
-                                onChange={(e) => handleTopperChange(category.id, item.id, 'eggs', parseInt(e.target.value) || 0)}
-                                className="topper-input"
-                              />
-                            </label>
-                          </div>
-                        )}
-                        <div className="topper-section">
-                          <label className="topper-checkbox">
-                            <input 
-                              type="checkbox"
-                              checked={toppers.fruit}
-                              onChange={(e) => handleTopperChange(category.id, item.id, 'fruit', e.target.checked)}
+                      <div key={item.id} className="menu-item-compact">
+                        <div className="item-card-content" onClick={() => openDetailModal(item, category.id)}>
+                          <div className="item-thumbnail">
+                            <img 
+                              src={getItemImage(item.id, category.id)} 
+                              alt={item.name}
+                              className="item-image"
+                              onError={(e) => e.target.src = getPlaceholderImage(item.id, category.id)}
                             />
-                            🍓 Fruit (+₹{menuData.toppers.fruit_toppers.price_per_addon})
-                          </label>
+                          </div>
+                          <h4 className="item-name">{item.name}</h4>
+                          <div className="item-price-compact">₹{price}</div>
                         </div>
-                        
                         <button
-                          className="btn btn-primary btn-small"
-                          onClick={() => handleAddItem(category.id, item.id, item.name, item, price, proteinG, item.description)}
+                          className="btn-add-compact"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openCustomizationModal(item, category.id);
+                          }}
                         >
-                          Add to Cart
+                          ADD
                         </button>
                       </div>
                     );
@@ -394,6 +371,25 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
           </div>
         </div>
       </div>
+
+      {/* Modals */}
+      {customizationModal && (
+        <CustomizationModal
+          item={customizationModal.item}
+          categoryId={customizationModal.categoryId}
+          onClose={() => setCustomizationModal(null)}
+          onAddToCart={onAddToCart}
+        />
+      )}
+
+      {detailModal && (
+        <ItemDetailModal
+          item={detailModal.item}
+          categoryId={detailModal.categoryId}
+          onClose={() => setDetailModal(null)}
+          onOpenCustomization={openCustomizationModal}
+        />
+      )}
     </div>
   );
 }

@@ -18,8 +18,12 @@ function Navbar() {
       <div className="container">
         <div className="nav-content">
           <Link to="/" className="nav-logo" onClick={closeMenu}>
-            <span className="logo-icon">🐾</span>
-            <span className="logo-text">NovaPets</span>
+            <img 
+              src="/NovaPetsLogo.png" 
+              alt="NovaPets" 
+              className="logo-image"
+              key="novapets-logo"
+            />
           </Link>
 
           <button 

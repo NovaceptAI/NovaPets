@@ -1,23 +1,41 @@
 import { Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './Home.css';
 import cat1 from '../assets/images/cat1.png';
 import dog1 from '../assets/images/dog1.png';
 import dog2 from '../assets/images/dog2.png';
 
 function Home() {
+  const [kitchenStatus, setKitchenStatus] = useState('live');
+
+  // Check kitchen hours (closed 10pm-8am)
   useEffect(() => {
-    // Ingredient ambient layer animation - multiple ingredients around the section
-    const ingredientImages = [
-      '/images/ingredients/pumpkin.png',
-      '/images/ingredients/carrot.png',
-      '/images/ingredients/green-beans.png',
-      '/images/ingredients/sweet-potato.png',
-      '/images/ingredients/strawberries.png',
-      '/images/ingredients/blueberries.png',
-      '/images/ingredients/egg.png',
-      '/images/ingredients/chicken.png',
-      '/images/ingredients/fish.png'
+    const checkKitchenStatus = () => {
+      const now = new Date();
+      const hour = now.getHours();
+      // Closed between 22:00 (10pm) and 8:00 (8am)
+      if (hour >= 22 || hour < 8) {
+        setKitchenStatus('closed');
+      } else {
+        setKitchenStatus('live');
+      }
+    };
+    
+    checkKitchenStatus();
+    // Check every minute
+    const interval = setInterval(checkKitchenStatus, 60000);
+    
+    return () => clearInterval(interval);
+  }, []);
+  useEffect(() => {
+    // Ambient layer animation - food items, dogs and cats
+    const ambientImages = [
+      '/images/menu-items/chicken_classic_rice.jpg',
+      '/images/menu-items/fish_salmon_premium_coat.jpg',
+      '/images/menu-items/mutton_classic_rice.jpg',
+      '/images/menu-items/egg_scrambled_rice.jpg',
+      '/images/pets/cat-1.jpg',
+      '/images/menu-items/chicken_pumpkin_comfort.jpg'
     ];
 
     // Check for reduced motion preference
@@ -25,117 +43,208 @@ function Home() {
     
     if (prefersReducedMotion) return;
 
-    const layer = document.querySelector('.ingredient-layer');
-    if (!layer) {
-      console.log('Ingredient layer not found');
-      return;
-    }
-
-    console.log('Starting ingredient animation');
-
-    // Preload images
-    ingredientImages.forEach(src => {
-      const img = new Image();
-      img.src = src;
-    });
-
-    // Position presets for ingredients (more positions for fuller background)
-    const positions = [
-      { x: '10%', y: '15%', rotation: -15, size: 0.75 },
-      { x: '88%', y: '18%', rotation: 20, size: 0.65 },
-      { x: '12%', y: '78%', rotation: 10, size: 0.8 },
-      { x: '82%', y: '72%', rotation: -20, size: 0.7 },
-      { x: '50%', y: '22%', rotation: 5, size: 0.75 },
-      { x: '22%', y: '42%', rotation: -10, size: 0.75 },
-      { x: '72%', y: '48%', rotation: 15, size: 0.65 },
-      { x: '35%', y: '82%', rotation: -5, size: 0.8 },
-      { x: '62%', y: '58%', rotation: 12, size: 0.7 }
-    ];
-
+    let isCancelled = false;
     let activeImages = [];
     let timeouts = [];
-    let isCancelled = false;
 
-    const addIngredient = (index) => {
-      if (isCancelled || index >= ingredientImages.length) return;
+    const startAnimation = () => {
+      const layer = document.querySelector('.ingredient-layer');
+      if (!layer) {
+        console.log('Ingredient layer not found');
+        return;
+      }
 
-      const timeoutId = setTimeout(() => {
-        if (isCancelled) return;
+      // Clear any existing ingredients first
+      layer.innerHTML = '';
 
-        const img = document.createElement('img');
-        img.src = ingredientImages[index];
-        img.className = 'ingredient-img scattered permanent';
-        img.alt = '';
-        const position = positions[index % positions.length];
-        img.style.left = position.x;
-        img.style.top = position.y;
-        img.style.transform = `translate(-50%, -50%) rotate(${position.rotation}deg) scale(${position.size})`;
-        
-        layer.appendChild(img);
-        activeImages.push(img);
+      console.log('Starting ingredient animation');
 
-        console.log('Added ingredient:', img.src, 'at position', index + 1);
+      // Preload images
+      ambientImages.forEach(src => {
+        const img = new Image();
+        img.src = src;
+      });
 
-        // Fade in
-        setTimeout(() => {
-          if (!isCancelled) {
-            img.classList.add('show');
+      // Position presets for ingredients (more positions for fuller background)
+      const positions = [
+        { x: '10%', y: '15%', rotation: -15, size: 0.75 },
+        { x: '88%', y: '18%', rotation: 20, size: 0.65 },
+        { x: '12%', y: '78%', rotation: 10, size: 0.8 },
+        { x: '82%', y: '72%', rotation: -20, size: 0.7 },
+        { x: '50%', y: '22%', rotation: 5, size: 0.75 },
+        { x: '22%', y: '42%', rotation: -10, size: 0.75 },
+        { x: '72%', y: '48%', rotation: 15, size: 0.65 },
+        { x: '35%', y: '82%', rotation: -5, size: 0.8 },
+        { x: '62%', y: '80%', rotation: 12, size: 0.7 }
+      ];
+
+      const addIngredient = (index) => {
+        if (isCancelled || index >= ambientImages.length) return;
+
+        const timeoutId = setTimeout(() => {
+          if (isCancelled) return;
+
+          const img = document.createElement('img');
+          img.src = ambientImages[index];
+          img.className = 'ingredient-img scattered permanent';
+          img.alt = '';
+          const position = positions[index % positions.length];
+          img.style.left = position.x;
+          img.style.top = position.y;
+          img.style.transform = `translate(-50%, -50%) rotate(${position.rotation}deg) scale(${position.size})`;
+          
+          layer.appendChild(img);
+          activeImages.push(img);
+
+          console.log('Added ingredient:', img.src, 'at position', index + 1);
+
+          // Fade in
+          setTimeout(() => {
+            if (!isCancelled) {
+              img.classList.add('show');
+            }
+          }, 50);
+
+          // Add next ingredient after delay
+          if (index + 1 < ambientImages.length) {
+            addIngredient(index + 1);
           }
-        }, 50);
+        }, 800); // Stagger appearance by 800ms
+        
+        timeouts.push(timeoutId);
+      };
 
-        // Add next ingredient after delay
-        if (index + 1 < ingredientImages.length) {
-          addIngredient(index + 1);
-        }
-      }, 800); // Stagger appearance by 800ms
-      
-      timeouts.push(timeoutId);
+      // Start adding ingredients from index 0
+      addIngredient(0);
     };
 
-    // Start adding ingredients from index 0
-    addIngredient(0);
+    // Start animation after a small delay to ensure DOM is ready
+    const initTimeout = setTimeout(startAnimation, 200);
 
     // Cleanup
     return () => {
       console.log('Cleaning up ingredient animation');
       isCancelled = true;
+      clearTimeout(initTimeout);
       timeouts.forEach(timeout => clearTimeout(timeout));
-      activeImages.forEach(img => {
-        if (layer.contains(img)) {
-          layer.removeChild(img);
-        }
-      });
+      
+      const layer = document.querySelector('.ingredient-layer');
+      if (layer) {
+        activeImages.forEach(img => {
+          if (layer.contains(img)) {
+            layer.removeChild(img);
+          }
+        });
+      }
     };
   }, []);
 
   return (
     <div className="home">
+      {/* Live Kitchen Status Bar */}
+      <div className={`kitchen-status-bar ${kitchenStatus}`}>
+        <div className="container">
+          <div className="status-content">
+            <span className="status-indicator">
+              {kitchenStatus === 'live' ? '🔥 Kitchen Live' : '🌙 Kitchen Closed'}
+            </span>
+            <div className="status-scroll">
+              <span className="status-message-scroll">
+                {kitchenStatus === 'live' 
+                  ? 'Fresh meals cooking now | 2 hours delivery available'
+                  : 'We cook fresh 8 AM - 10 PM | Place orders for tomorrow'
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* 1. HERO SECTION - Food First */}
-      <section className="hero hero-food-first">
+      <section className="home-hero hero-food-first">
         <div className="ingredient-layer" aria-hidden="true">
           {/* Ingredients will be dynamically added here */}
         </div>
         <div className="container">
           <div className="hero-content">
-            <h1 className="hero-headline fade-in">Would you eat what your pet eats?</h1>
-            <p className="hero-subheadline fade-in">
-              We didn't like the answer either.<br />
-              So we started cooking.
-            </p>
-            <p className="hero-supporting fade-in">
-              Fresh, home-cooked meals for pets in Delhi. Made daily.
-            </p>
+            <h1 className="hero-headline fade-in">Fresh, home-cooked meals for pets.</h1>
+
+
+            {/* Trust Indicators - Inline */}
+            <div className="trust-indicators-inline fade-in">
+              <div className="indicator-item">
+                <span className="indicator-icon">🔥</span>
+                <span className="indicator-text">Cooked Fresh</span>
+              </div>
+              <div className="indicator-item">
+                <span className="indicator-icon">🚚</span>
+                <span className="indicator-text">2hr Delivery</span>
+              </div>
+              <div className="indicator-item">
+                <span className="indicator-icon">❄️</span>
+                <span className="indicator-text">Never Frozen</span>
+              </div>
+            </div>
+
+            {/* Pet Portrait */}
+            <div className="hero-portrait fade-in">
+              <img src="/images/pets/pet_portrait12.png" alt="Happy pets" className="portrait-img" />
+            </div>
+
             <div className="hero-buttons fade-in">
-              <div className="button-with-pet">
-                <img src={cat1} alt="" className="pet-beside-btn pet-left" loading="lazy" />
-                <Link to="/food-tiffin" className="btn btn-primary">Choose Your Pet's Meal</Link>
+              <Link to="/novapets-menu" className="btn btn-primary">Menu</Link>
+              <Link to="/make-your-meal" className="btn btn-secondary">Custom Meal</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Today's Fresh Menu - Moved up */}
+      <section className="todays-menu todays-menu-top">
+        <div className="container">
+          <h2 className="section-title">🍽️ Today's Fresh Menu</h2>
+          <p className="section-subtitle">Hot meals cooked fresh today in South Delhi</p>
+          
+          <div className="menu-grid">
+            <div className="menu-card">
+              <div className="menu-badge">Most Popular</div>
+              <h3>Chicken & Rice Bowl</h3>
+              <p className="menu-desc">Boiled chicken breast, brown rice, carrots</p>
+              <div className="menu-meta">
+                <span>🔥 Cooking now</span>
+                <span className="menu-price">₹120</span>
               </div>
-              <div className="button-with-pet">
-                <a href="#belief-section" className="btn btn-secondary">Why We Don't Store Food</a>
-                <div className="pets-group">
-                  <img src={dog1} alt="" className="pet-beside-btn pet-right pet-right-1" loading="lazy" />
-                </div>
+              <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
+            </div>
+
+            <div className="menu-card">
+              <h3>Fish & Veggies</h3>
+              <p className="menu-desc">Basa fish, pumpkin, sweet potato</p>
+              <div className="menu-meta">
+                <span>⏱️ Ready in 2 hrs</span>
+                <span className="menu-price">₹150</span>
               </div>
+              <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
+            </div>
+
+            <div className="menu-card">
+              <h3>Mutton Mix</h3>
+              <p className="menu-desc">Lean mutton, white rice, green beans</p>
+              <div className="menu-meta">
+                <span>⏱️ Ready in 2 hrs</span>
+                <span className="menu-price">₹180</span>
+              </div>
+              <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
+            </div>
+
+            <div className="menu-card custom-card">
+              <h3>Build Your Own</h3>
+              <p className="menu-desc">Choose your protein, base & veggies</p>
+              <div className="menu-meta">
+                <span>✨ Customizable</span>
+                <span className="menu-price">From ₹100</span>
+              </div>
+              <Link to="/make-your-meal" className="btn btn-small btn-secondary">Customize</Link>
             </div>
           </div>
         </div>

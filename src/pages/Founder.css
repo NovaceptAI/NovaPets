@@ -25,14 +25,22 @@
 }
 
 .founder-image-placeholder {
-  background: linear-gradient(135deg, var(--butter-yellow), var(--soft-yellow));
+  background: transparent;
   border-radius: var(--radius-lg);
   aspect-ratio: 3/4;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.founder-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .placeholder-icon {

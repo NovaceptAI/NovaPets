@@ -1,15 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MakeYourMeal from '../components/MakeYourMeal';
 import OrderCart from '../components/OrderCart';
 import OrderModal from '../components/OrderModal';
 import './MakeYourMealPage.css';
 
+const CART_STORAGE_KEY = 'novapets-custom-cart';
+
 function MakeYourMealPage() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    // Load cart from localStorage on mount
+    try {
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+      return savedCart ? JSON.parse(savedCart) : [];
+    } catch (error) {
+      console.error('Error loading cart from localStorage:', error);
+      return [];
+    }
+  });
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  // Save cart to localStorage whenever it changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch (error) {
+      console.error('Error saving cart to localStorage:', error);
+    }
+  }, [cartItems]);
 
   const handleAddToCart = (data) => {
     setCartItems(prev => [...prev, data]);
+    setToastMessage(`Custom meal added to cart!`);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
   };
 
   const handleRemoveFromCart = (index) => {
@@ -61,6 +86,13 @@ function MakeYourMealPage() {
           onClose={handleCloseModal}
           onOrderComplete={handleOrderComplete}
         />
+      )}
+
+      {/* Toast Notification */}
+      {showToast && (
+        <div className="toast-notification">
+          {toastMessage}
+        </div>
       )}
     </div>
   );

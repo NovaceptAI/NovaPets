@@ -5,11 +5,35 @@
 
 .menu-hero {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--soft-yellow) 100%);
-  padding: 1.5rem 0 1.5rem;
+  padding: 0.75rem 0 0.5rem;
 }
 
-.menu-hero h1 {
+.menu-header {
   color: var(--muted-brown);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .menu-hero {
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  
+  .menu-hero .container {
+    padding: 0 !important;
+  }
+  
+  .menu-header {
+    font-size: 1.25rem;
+    padding: 0.5rem 1rem !important;
+    margin: 0 !important;
+  }
+}
+    margin: 0;
+  }
 }
 
 /* Toast Notification */
@@ -23,12 +47,15 @@
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 10001;
-  animation: slideInRight 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards;
+  animation: toastSlideIn 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards;
   font-weight: 500;
   max-width: 300px;
+  width: auto;
+  height: auto;
+  min-height: auto;
 }
 
-@keyframes slideInRight {
+@keyframes toastSlideIn {
   from {
     transform: translateX(400px);
     opacity: 0;
@@ -52,8 +79,8 @@
   .toast-notification {
     top: 90px;
     right: 1rem;
-    left: 1rem;
-    max-width: none;
+    left: auto;
+    max-width: calc(100% - 2rem);
     text-align: center;
   }
 }

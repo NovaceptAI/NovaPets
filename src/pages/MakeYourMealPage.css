@@ -6,38 +6,74 @@
 }
 
 .page-hero {
-  background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
-  padding: 1.5rem 0 1.5rem;
+  background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--soft-yellow) 100%);
+  padding: 0.75rem 0 0.5rem;
 }
 
 .page-hero h1 {
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-size: 1.5rem;
+  font-weight: 700;
   color: var(--muted-brown);
-  margin-bottom: 1rem;
+  margin: 0 0 0.5rem 0;
+  text-align: center;
 }
 
 .page-hero .subtitle {
-  font-size: 1.25rem;
+  font-size: 0.95rem;
   color: var(--warm-grey);
   max-width: 700px;
   margin: 0 auto;
+  text-align: center;
 }
 
 .meal-builder-section {
   padding: 1.5rem 0 1.5rem;
 }
 
+/* Toast Notification */
+.toast-notification {
+  position: fixed;
+  top: 100px;
+  right: 2rem;
+  background: linear-gradient(135deg, var(--olive-accent) 0%, #6b7b4d 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10001;
+  animation: toastSlideIn 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards;
+  font-weight: 500;
+  max-width: 300px;
+  width: auto;
+  height: auto;
+  min-height: auto;
+}
+
+@keyframes mealToastSlide {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 @media (max-width: 768px) {
   .page-hero {
-    padding: 1.5rem 0 1.5rem;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
   }
-
+  
+  .page-hero .container {
+    padding: 0 !important;
+  }
+  
   .page-hero h1 {
-    font-size: 2rem;
-  }
-
-  .page-hero .subtitle {
-    font-size: 1.1rem;
+    font-size: 1.25rem;
+    padding: 0.5rem 1rem !important;
+    margin: 0 !important;
   }
 
   .meal-builder-section {
