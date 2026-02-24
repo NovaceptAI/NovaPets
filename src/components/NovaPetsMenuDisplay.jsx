@@ -6,14 +6,13 @@ import ItemDetailModal from './ItemDetailModal';
 import './NovaPetsMenuDisplay.css';
 
 function NovaPetsMenuDisplay({ onAddToCart }) {
-  const [selectedSize, setSelectedSize] = useState(menuData.ui_rules.default_size);
-  const [selectedItems, setSelectedItems] = useState({});
+  const [selectedSize] = useState(menuData.ui_rules.default_size);
   const [showPricing, setShowPricing] = useState(false);
   const [customizationModal, setCustomizationModal] = useState(null);
   const [detailModal, setDetailModal] = useState(null);
 
   // Helper function to get item image
-  const getItemImage = (itemId, categoryId) => {
+  const getItemImage = (itemId) => {
     // Return path to actual image - will be replaced by placeholder on error
     return `/images/menu-items/${itemId}.jpg`;
   };
@@ -41,103 +40,19 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
     setDetailModal({ item, categoryId });
   };
 
-  const handleAddItem = (categoryId, itemId, itemName, item, price, proteinG, description) => {
-    // Calculate topper additions
-    const topperKey = `${categoryId}_${itemId}`;
-    const toppers = selectedToppers[topperKey] || { eggs: 0, fruit: false };
-    
-    let totalPrice = price;
-    let totalProtein = proteinG;
-    
-    if (toppers.eggs > 0) {
-      totalPrice += toppers.eggs * menuData.toppers.boiled_egg.price_per_egg;
-      totalProtein += toppers.eggs * menuData.toppers.boiled_egg.protein_per_egg_g;
-    }
-    if (toppers.fruit) {
-      totalPrice += menuData.toppers.fruit_toppers.price_per_addon;
-    }
-
-    const basePrice = price;
-    const topperPrice = (toppers.eggs * menuData.toppers.boiled_egg.price_per_egg) + 
-                        (toppers.fruit ? menuData.toppers.fruit_toppers.price_per_addon : 0);
-
-    const cartItem = {
-      categoryId,
-      itemId,
-      name: itemName,
-      description,
-      size: selectedSize,
-      sizeLabel: menuData.size_model.sizes[selectedSize].label,
-      price: totalPrice,
-      basePrice: basePrice,
-      topperPrice: topperPrice,
-      quantity: 1,
-      toppers: toppers,
-      // Add selections and macros structure expected by OrderCart
-      selections: {
-        protein: { type: itemName, grams: 0 },
-        base: { type: 'rice_white', grams: 0 },
-        vegetables: [],
-        toppers: { broth_ml: 0, butter: false }
-      },
-      macros: {
-        protein_g: totalProtein,
-        carbs_g: 0,
-        fiber_g: 0
-      },
-      // Store menu item info for display
-      menuItem: true,
-      displayName: itemName,
-      displaySize: `${menuData.size_model.sizes[selectedSize].label} (${menuData.size_model.sizes[selectedSize].grams}g)`
-    };
-
-    onAddToCart(cartItem);
-    // Reset toppers after adding
-    setSelectedToppers(prev => ({ ...prev, [topperKey]: { eggs: 0, fruit: false } }));
-  };
-
   const getItemPrice = (item) => {
-    // Check if XS size and item is eligible for flat pricing
-    if (selectedSize === 'XS' && menuData.xs_pricing_policy.enabled && 
-        menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id)) {
-      return menuData.xs_pricing_policy.flat_price;
-    }
     // Return item-level price if size exists
     return item.prices && item.prices[selectedSize] ? item.prices[selectedSize] : 0;
   };
 
-  const getItemProtein = (item) => {
-    return item.protein_g && item.protein_g[selectedSize] ? item.protein_g[selectedSize] : 0;
-  };
-
   const isItemAvailableForSize = (item) => {
-    // If XS is selected, only show items that are in the XS policy list
-    if (selectedSize === 'XS') {
-      return menuData.xs_pricing_policy.enabled && 
-             menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id);
-    }
-    // For other sizes, check if the item has that size in its prices
+    // Check if the item has the selected size in its prices
     return item.prices && item.prices[selectedSize] !== undefined;
   };
 
   const isVeggieItemAvailableForSize = (item) => {
     // For veggie items, check veg_only prices
-    if (selectedSize === 'XS') {
-      return menuData.xs_pricing_policy.enabled && 
-             menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id);
-    }
     return item.veg_only && item.veg_only.prices && item.veg_only.prices[selectedSize] !== undefined;
-  };
-
-  const handleTopperChange = (categoryId, itemId, topperType, value) => {
-    const key = `${categoryId}_${itemId}`;
-    setSelectedToppers(prev => ({
-      ...prev,
-      [key]: {
-        ...prev[key] || { eggs: 0, fruit: false },
-        [topperType]: value
-      }
-    }));
   };
 
   const scrollToCategory = (categoryId) => {
@@ -246,14 +161,18 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                             <div className="item-card-content" onClick={() => openDetailModal(item, category.id)}>
                               <div className="item-thumbnail">
                                 <img 
-                                  src={getItemImage(item.id, category.id)} 
+                                  src={getItemImage(item.id)} 
                                   alt={item.name}
                                   className="item-image"
+                                  loading="lazy"
                                   onError={(e) => e.target.src = getPlaceholderImage(item.id, category.id)}
                                 />
                               </div>
                               <h4 className="item-name">{item.name}</h4>
-                              <div className="item-price-compact">₹{price}</div>
+                              <div className="item-price-row">
+                                <div className="item-price-compact">₹{price}</div>
+                                {selectedSize === 'XS' && <span className="xs-badge">XS</span>}
+                              </div>
                             </div>
                             <button
                               className="btn-add-compact"
@@ -275,25 +194,25 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                 /* Special handling for veggie bowls */
                 <div className="menu-items-grid">
                   {category.items.filter(item => isVeggieItemAvailableForSize(item)).map((item) => {
-                    // Check if XS and eligible for flat pricing
-                    const isXSEligible = selectedSize === 'XS' && menuData.xs_pricing_policy.enabled && 
-                                        menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id);
-                    
-                    const vegPrice = isXSEligible ? menuData.xs_pricing_policy.flat_price : (item.veg_only.prices[selectedSize] || 0);
+                    const vegPrice = item.veg_only.prices[selectedSize] || 0;
 
                     return (
                       <div key={item.id} className="menu-item-compact">
                         <div className="item-card-content" onClick={() => openDetailModal(item, category.id)}>
                           <div className="item-thumbnail">
                             <img 
-                              src={getItemImage(item.id, category.id)} 
+                              src={getItemImage(item.id)} 
                               alt={item.name}
                               className="item-image"
+                              loading="lazy"
                               onError={(e) => e.target.src = getPlaceholderImage(item.id, category.id)}
                             />
                           </div>
                           <h4 className="item-name">{item.name}</h4>
-                          <div className="item-price-compact">₹{vegPrice}</div>
+                          <div className="item-price-row">
+                            <div className="item-price-compact">₹{vegPrice}</div>
+                            {selectedSize === 'XS' && <span className="xs-badge">XS</span>}
+                          </div>
                         </div>
                         <button
                           className="btn-add-compact"
@@ -319,14 +238,18 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                         <div className="item-card-content" onClick={() => openDetailModal(item, category.id)}>
                           <div className="item-thumbnail">
                             <img 
-                              src={getItemImage(item.id, category.id)} 
+                              src={getItemImage(item.id)} 
                               alt={item.name}
                               className="item-image"
+                              loading="lazy"
                               onError={(e) => e.target.src = getPlaceholderImage(item.id, category.id)}
                             />
                           </div>
                           <h4 className="item-name">{item.name}</h4>
-                          <div className="item-price-compact">₹{price}</div>
+                          <div className="item-price-row">
+                            <div className="item-price-compact">₹{price}</div>
+                            {selectedSize === 'XS' && <span className="xs-badge">XS</span>}
+                          </div>
                         </div>
                         <button
                           className="btn-add-compact"

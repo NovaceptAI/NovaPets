@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
 import './OrderCart.css';
 
-function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenChange }) {
+function OrderCart({ cartItems, onRemoveItem, onCheckout, onCartOpenChange }) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -11,16 +11,15 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenCha
     }
   }, [isOpen, onCartOpenChange]);
 
-  // Calculate total
-  const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const totalProtein = cartItems.reduce((sum, item) => sum + (item.macros?.protein_g || 0), 0);
-
-  // Get all available proteins (combining proteins, fish, eggs)
-  const allProteins = {
-    ...ingredientMacros.proteins,
-    ...ingredientMacros.fish,
-    ...ingredientMacros.eggs
+  const getQuantity = (item) => {
+    const qty = Number(item.quantity);
+    return Number.isFinite(qty) && qty > 0 ? qty : 1;
   };
+
+  // Calculate totals
+  const totalItemCount = cartItems.reduce((sum, item) => sum + getQuantity(item), 0);
+  const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * getQuantity(item)), 0);
+  const totalProtein = cartItems.reduce((sum, item) => sum + ((item.macros?.protein_g || 0) * getQuantity(item)), 0);
 
   const getProteinLabel = (type) => {
     // Search in all categories
@@ -46,7 +45,7 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenCha
       {/* Floating Cart Button */}
       <div className="cart-float-button" onClick={() => setIsOpen(!isOpen)}>
         <span className="cart-icon">🛒</span>
-        <span className="cart-count">{cartItems.length}</span>
+        <span className="cart-count">{totalItemCount}</span>
       </div>
 
       {/* Cart Sidebar */}
@@ -55,13 +54,17 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenCha
           <div className="cart-overlay" onClick={() => setIsOpen(false)} />
           <div className="cart-sidebar">
             <div className="cart-header">
-              <h3>Your Order ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</h3>
+              <h3>Your Order ({totalItemCount} {totalItemCount === 1 ? 'item' : 'items'})</h3>
               <button className="cart-close" onClick={() => setIsOpen(false)}>×</button>
             </div>
 
             <div className="cart-items">
-              {cartItems.map((item, index) => (
-                <div key={index} className="cart-item">
+              {cartItems.map((item, index) => {
+                const quantity = getQuantity(item);
+                const linePrice = item.price * quantity;
+
+                return (
+                  <div key={index} className="cart-item">
                   <div className="cart-item-header">
                     <span className="cart-item-number">#{index + 1}</span>
                     <button
@@ -163,17 +166,24 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onClose, onCartOpenCha
 
                   <div className="cart-item-footer">
                     {item.tier && <span className="cart-item-tier">{item.tier.label}</span>}
-                    {item.macros?.protein_g > 0 && <span className="cart-item-protein">{item.macros.protein_g}g protein</span>}
-                    <span className="cart-item-price">₹{item.price}</span>
+                    {item.macros?.protein_g > 0 && (
+                      <span className="cart-item-protein">
+                        {Math.round((item.macros.protein_g * quantity) * 10) / 10}g protein
+                      </span>
+                    )}
+                    <span className="cart-item-price">
+                      {quantity > 1 ? `₹${item.price} x ${quantity} = ₹${linePrice}` : `₹${item.price}`}
+                    </span>
                   </div>
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
 
             <div className="cart-summary">
               <div className="cart-summary-row">
                 <span>Total Items:</span>
-                <span>{cartItems.length}</span>
+                <span>{totalItemCount}</span>
               </div>
               <div className="cart-summary-row">
                 <span>Total Protein:</span>

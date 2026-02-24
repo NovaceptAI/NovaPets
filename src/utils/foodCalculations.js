@@ -127,23 +127,46 @@ export const classifyProteinTier = (proteinGrams) => {
   };
 };
 
+const getProteinMultiplier = (proteinType) => (
+  proteinMultipliers.multipliers[proteinType]?.multiplier || 1.0
+);
+
+const getItemQuantity = (item) => {
+  const quantity = Number(item.quantity);
+  return Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+};
+
+const getLinePrice = (item) => item.price * getItemQuantity(item);
+const getLineProtein = (item) => (item.macros?.protein_g || 0) * getItemQuantity(item);
+
 /**
  * Calculate total price using variable pricing
- * Price = (protein_grams / 100) × base_rate × protein_multiplier + base_price + add-ons
- * @param {String} proteinType - Type of protein (e.g., "chicken_leg", "salmon")
- * @param {Number} proteinGrams - Grams of protein
+ * Price = protein_price + base_price + veg_price + add-ons
+ * Supports both legacy single protein and mixed-protein pricing.
+ * @param {String|Array} proteinInput - protein type string, or [{ type, grams }]
+ * @param {Number} proteinGrams - Legacy single-protein grams
  * @param {Object} toppers - { broth_ml, butter }
  * @param {Number} baseGrams - Grams of base (rice, etc.) - optional
  * @param {Number} vegGrams - Total grams of vegetables - optional
  * @returns {Number} - Total price
  */
-export const calculatePrice = (proteinType, proteinGrams, toppers = {}, baseGrams = 0, vegGrams = 0) => {
-  // Get protein multiplier
-  const multiplier = proteinMultipliers.multipliers[proteinType]?.multiplier || 1.0;
+export const calculatePrice = (proteinInput, proteinGrams = 0, toppers = {}, baseGrams = 0, vegGrams = 0) => {
   const baseRate = proteinMultipliers.base_rate;
+  let proteinPrice = 0;
 
-  // Calculate protein price: (grams / 100) × base_rate × multiplier
-  let totalPrice = (proteinGrams / 100) * baseRate * multiplier;
+  if (Array.isArray(proteinInput)) {
+    proteinPrice = proteinInput.reduce((sum, protein) => {
+      if (!protein?.type || !protein?.grams) {
+        return sum;
+      }
+      return sum + ((protein.grams / 100) * baseRate * getProteinMultiplier(protein.type));
+    }, 0);
+  } else {
+    const multiplier = getProteinMultiplier(proteinInput);
+    proteinPrice = (proteinGrams / 100) * baseRate * multiplier;
+  }
+
+  let totalPrice = proteinPrice;
 
   // Base (rice, etc.): ₹1 per 25g = ₹0.04 per gram
   if (baseGrams > 0) {
@@ -228,15 +251,24 @@ export const generateWhatsAppMessage = (orderData) => {
   message += `• Pincode: ${pincode}${deliveryWindow.isSouthDelhi ? ' (South Delhi)' : ''}\n`;
   message += `\n`;
 
+  const totalItems = cartItems.reduce((sum, item) => sum + getItemQuantity(item), 0);
+
   // Order Items
-  message += `*Your Order (${cartItems.length} ${cartItems.length === 1 ? 'item' : 'items'}):*\n\n`;
+  message += `*Your Order (${totalItems} ${totalItems === 1 ? 'item' : 'items'}):*\n\n`;
 
   cartItems.forEach((item, index) => {
+    const quantity = getItemQuantity(item);
+    const linePrice = Math.round(getLinePrice(item));
+    const lineProtein = Math.round(getLineProtein(item) * 10) / 10;
+
     // Check if it's a menu item or custom meal
     if (item.menuItem) {
       // Menu item from NovaPets Menu
       message += `*Meal #${index + 1}* - ${item.displayName}\n`;
       message += `• Size: ${item.displaySize}\n`;
+      if (quantity > 1) {
+        message += `• Quantity: ${quantity}\n`;
+      }
       
       if (item.description) {
         message += `• ${item.description}\n`;
@@ -256,10 +288,22 @@ export const generateWhatsAppMessage = (orderData) => {
         message += `\n`;
       }
       
-      message += `Protein: ${item.macros.protein_g}g | ₹${item.price}\n\n`;
+      message += `Protein: ${lineProtein}g | ₹${linePrice}\n\n`;
     } else {
       // Custom meal
       message += `*Meal #${index + 1}* - ${item.tier.label}\n`;
+      if (quantity > 1) {
+        message += `• Quantity: ${quantity}\n`;
+      }
+
+      if (item.selections.proteins && Array.isArray(item.selections.proteins)) {
+        item.selections.proteins.forEach((protein) => {
+          if (protein.type && protein.grams) {
+            const proteinData = getIngredientData(protein.type);
+            message += `• ${proteinData?.label || protein.type}: ${protein.grams}g\n`;
+          }
+        });
+      }
 
       if (item.selections.protein?.type && item.selections.protein?.grams) {
         const proteinData = getIngredientData(item.selections.protein.type);
@@ -286,13 +330,14 @@ export const generateWhatsAppMessage = (orderData) => {
         message += `• Butter: Yes\n`;
       }
 
-      message += `Protein: ${item.macros.protein_g}g | ₹${item.price}\n\n`;
+      message += `Protein: ${lineProtein}g | ₹${linePrice}\n\n`;
     }
   });
 
   // Order Summary
-  const foodTotal = totalPrice || cartItems.reduce((sum, item) => sum + item.price, 0);
-  const totalProtein = cartItems.reduce((sum, item) => sum + item.macros.protein_g, 0);
+  const computedFoodTotal = Math.round(cartItems.reduce((sum, item) => sum + getLinePrice(item), 0));
+  const foodTotal = typeof totalPrice === 'number' ? totalPrice : computedFoodTotal;
+  const totalProtein = cartItems.reduce((sum, item) => sum + getLineProtein(item), 0);
   
   // Calculate delivery fee with new logic
   let deliveryFee = 0;
@@ -312,7 +357,7 @@ export const generateWhatsAppMessage = (orderData) => {
   const finalTotal = foodTotal + deliveryFee;
 
   message += `*Order Summary:*\n`;
-  message += `• Total Items: ${cartItems.length}\n`;
+  message += `• Total Items: ${totalItems}\n`;
   message += `• Total Protein: ${Math.round(totalProtein * 10) / 10}g\n`;
   message += `• Food Total: ₹${foodTotal}\n`;
   message += `• Delivery Fee: ${deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}\n`;

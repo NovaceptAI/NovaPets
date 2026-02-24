@@ -1,9 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import './Home.css';
-import cat1 from '../assets/images/cat1.png';
-import dog1 from '../assets/images/dog1.png';
-import dog2 from '../assets/images/dog2.png';
 
 function Home() {
   const [kitchenStatus, setKitchenStatus] = useState('live');
@@ -160,6 +157,36 @@ function Home() {
         </div>
       </div>
 
+      {/* Scrolling Bowl Images Bar */}
+      <div className="scrolling-bowls-bar">
+        <div className="scrolling-bowls-track">
+          <div className="scrolling-bowls-content">
+            <img src="/images/menu-items/chicken_classic_rice.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/mutton_beans_power.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/fish_salmon_premium_coat.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/chicken_pumpkin_comfort.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/egg_scrambled_rice.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/fish_basa_gentle.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/mutton_classic_rice.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/chicken_sweet_potato.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/fish_tuna_strength.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/mutton_pumpkin_strength.jpg" alt="" loading="lazy" />
+          </div>
+          <div className="scrolling-bowls-content" aria-hidden="true">
+            <img src="/images/menu-items/chicken_classic_rice.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/mutton_beans_power.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/fish_salmon_premium_coat.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/chicken_pumpkin_comfort.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/egg_scrambled_rice.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/fish_basa_gentle.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/mutton_classic_rice.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/chicken_sweet_potato.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/fish_tuna_strength.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/mutton_pumpkin_strength.jpg" alt="" loading="lazy" />
+          </div>
+        </div>
+      </div>
+
       {/* 1. HERO SECTION - Food First */}
       <section className="home-hero hero-food-first">
         <div className="ingredient-layer" aria-hidden="true">
@@ -188,63 +215,54 @@ function Home() {
 
             {/* Pet Portrait */}
             <div className="hero-portrait fade-in">
-              <img src="/images/pets/pet_portrait12.png" alt="Happy pets" className="portrait-img" />
+              <img src="/images/pets/pet_portrait12.png" alt="Happy pets" className="portrait-img" loading="lazy" />
             </div>
 
             <div className="hero-buttons fade-in">
               <Link to="/novapets-menu" className="btn btn-primary">Menu</Link>
               <Link to="/make-your-meal" className="btn btn-secondary">Custom Meal</Link>
             </div>
-          </div>
-        </div>
-      </section>
+            <br />
+            <br />
+            {/* Today's Fresh Menu - Inside Hero */}
+            <div style={{marginTop: '2rem'}}>
+              <h2 className="section-title">🍽️ Today's Fresh Menu</h2>
+              <p className="section-subtitle">Hot meals cooked fresh today in South Delhi</p>
+              
+              <div className="menu-grid">
+                <div className="menu-card">
+                  <div className="menu-badge">Most Popular</div>
+                  <h3>Chicken & Rice Bowl</h3>
+                  <p className="menu-desc">Boiled chicken breast, brown rice, carrots</p>
+                  <div className="menu-meta">
+                    <span>🔥 Cooking now</span>
+                    <span className="menu-price">₹80 <span style={{fontSize: '0.75em', color: '#888'}}>(XS)</span></span>
+                  </div>
+                  <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
+                </div>
 
-      {/* Today's Fresh Menu - Moved up */}
-      <section className="todays-menu todays-menu-top">
-        <div className="container">
-          <h2 className="section-title">🍽️ Today's Fresh Menu</h2>
-          <p className="section-subtitle">Hot meals cooked fresh today in South Delhi</p>
-          
-          <div className="menu-grid">
-            <div className="menu-card">
-              <div className="menu-badge">Most Popular</div>
-              <h3>Chicken & Rice Bowl</h3>
-              <p className="menu-desc">Boiled chicken breast, brown rice, carrots</p>
-              <div className="menu-meta">
-                <span>🔥 Cooking now</span>
-                <span className="menu-price">₹120</span>
-              </div>
-              <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
-            </div>
+                <div className="menu-card">
+                  <h3>Fish & Veggies</h3>
+                  <p className="menu-desc">Basa fish, pumpkin, sweet potato</p>
+                  <div className="menu-meta">
+                    <span>⏱️ Ready in 2 hrs</span>
+                    <span className="menu-price">₹660 <span style={{fontSize: '0.75em', color: '#888'}}>(L)</span></span>
+                  </div>
+                  <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
+                </div>
 
-            <div className="menu-card">
-              <h3>Fish & Veggies</h3>
-              <p className="menu-desc">Basa fish, pumpkin, sweet potato</p>
-              <div className="menu-meta">
-                <span>⏱️ Ready in 2 hrs</span>
-                <span className="menu-price">₹150</span>
-              </div>
-              <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
-            </div>
+                <div className="menu-card">
+                  <h3>Mutton & Beans Power Bowl</h3>
+                  <p className="menu-desc">Lean mutton, white rice, green beans</p>
+                  <div className="menu-meta">
+                    <span>⏱️ Ready in 2 hrs</span>
+                    <span className="menu-price">₹420 <span style={{fontSize: '0.75em', color: '#888'}}>(M)</span></span>
+                  </div>
+                  <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
+                </div>
 
-            <div className="menu-card">
-              <h3>Mutton Mix</h3>
-              <p className="menu-desc">Lean mutton, white rice, green beans</p>
-              <div className="menu-meta">
-                <span>⏱️ Ready in 2 hrs</span>
-                <span className="menu-price">₹180</span>
+              
               </div>
-              <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
-            </div>
-
-            <div className="menu-card custom-card">
-              <h3>Build Your Own</h3>
-              <p className="menu-desc">Choose your protein, base & veggies</p>
-              <div className="menu-meta">
-                <span>✨ Customizable</span>
-                <span className="menu-price">From ₹100</span>
-              </div>
-              <Link to="/make-your-meal" className="btn btn-small btn-secondary">Customize</Link>
             </div>
           </div>
         </div>

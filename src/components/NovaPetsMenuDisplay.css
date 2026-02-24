@@ -313,6 +313,25 @@
   flex-direction: column;
 }
 
+/* Price Row with XS Badge */
+.item-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* XS Badge - Inline with Price */
+.xs-badge {
+  background: linear-gradient(135deg, var(--olive-accent) 0%, #6b7b4d 100%);
+  color: white;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  letter-spacing: 0.5px;
+}
+
 .item-thumbnail {
   width: 100%;
   aspect-ratio: 1;

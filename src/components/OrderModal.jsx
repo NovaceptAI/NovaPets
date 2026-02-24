@@ -10,10 +10,17 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   const [deliveryWindow, setDeliveryWindow] = useState(null);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const getQuantity = (item) => {
+    const qty = Number(item.quantity);
+    return Number.isFinite(qty) && qty > 0 ? qty : 1;
+  };
 
   // Calculate totals
-  const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const totalProtein = cartItems.reduce((sum, item) => sum + (item.macros?.protein_g || 0), 0);
+  const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * getQuantity(item)), 0);
+  const totalProtein = cartItems.reduce((sum, item) => sum + ((item.macros?.protein_g || 0) * getQuantity(item)), 0);
+  const totalItems = cartItems.reduce((sum, item) => sum + getQuantity(item), 0);
 
   // Calculate delivery fee based on location and order amount
   const calculateDeliveryFee = () => {
@@ -94,6 +101,8 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   };
 
   const handleWhatsAppClick = () => {
+    setIsSubmitting(true);
+
     const completeOrderData = {
       cartItems,
       name,
@@ -118,10 +127,11 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
 
     // Small delay before completing order
     setTimeout(() => {
+      setIsSubmitting(false);
       if (onOrderComplete) {
         onOrderComplete();
       }
-    }, 500);
+    }, 800);
   };
 
   return (
@@ -132,7 +142,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
         {!showWhatsApp ? (
           <>
             <div className="modal-header">
-              <h2>� Order Details</h2>
+              <h2>📋 Order Details</h2>
               <p>Please provide your delivery information</p>
             </div>
 
@@ -231,7 +241,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                 <div className="summary-items">
                   <div className="summary-row">
                     <span>Total Items</span>
-                    <span>{cartItems.length}</span>
+                    <span>{totalItems}</span>
                   </div>
                   <div className="summary-row">
                     <span>Total Protein</span>
@@ -297,12 +307,21 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
             </div>
 
             <div className="modal-footer">
-              <button onClick={() => setShowWhatsApp(false)} className="btn btn-ghost">
+              <button onClick={() => setShowWhatsApp(false)} className="btn btn-ghost" disabled={isSubmitting}>
                 ← Back
               </button>
-              <button onClick={handleWhatsAppClick} className="btn btn-primary whatsapp-btn">
-                <span className="whatsapp-icon">📱</span>
-                Send via WhatsApp
+              <button onClick={handleWhatsAppClick} className="btn btn-primary whatsapp-btn" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner"></span>
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <span className="whatsapp-icon">📱</span>
+                    Send via WhatsApp
+                  </>
+                )}
               </button>
               
               {/* Fallback direct link for mobile */}

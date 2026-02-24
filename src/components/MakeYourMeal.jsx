@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
 import proteinMultipliers from '../data/proteinMultipliers';
 import { calculateMacros, classifyProteinTier, calculatePrice } from '../utils/foodCalculations';
@@ -13,35 +13,23 @@ function MakeYourMeal({ onOrderClick }) {
     toppers: { broth_ml: 0, butter: false }
   });
 
-  const [macros, setMacros] = useState({ protein_g: 0, fat_g: 0, carbs_g: 0, fiber_g: 0 });
-  const [tier, setTier] = useState(null);
-  const [totalPrice, setTotalPrice] = useState(0);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [showPricing, setShowPricing] = useState(false);
 
   // Quick buttons for protein grams
   const proteinQuickButtons = [100, 150, 200, 250, 300, 400, 500];
 
-  // Recalculate macros and price whenever selections change
-  useEffect(() => {
-    const calculatedMacros = calculateMacros(selections);
-    setMacros(calculatedMacros);
-
-    const proteinTier = classifyProteinTier(calculatedMacros.protein_g);
-    setTier(proteinTier);
-
+  const macros = useMemo(() => calculateMacros(selections), [selections]);
+  const tier = useMemo(() => classifyProteinTier(macros.protein_g), [macros.protein_g]);
+  const totalPrice = useMemo(() => {
     const totalVegGrams = selections.vegetables.reduce((sum, veg) => sum + veg.grams, 0);
-    const totalProteinGrams = selections.proteins.reduce((sum, p) => sum + p.grams, 0);
-    const firstProteinType = selections.proteins.length > 0 ? selections.proteins[0].type : '';
-    
-    const price = calculatePrice(
-      firstProteinType,
-      totalProteinGrams,
+    return calculatePrice(
+      selections.proteins,
+      0,
       selections.toppers,
       selections.base.grams,
       totalVegGrams
     );
-    setTotalPrice(price);
   }, [selections]);
 
   const handleProteinAdd = (type) => {

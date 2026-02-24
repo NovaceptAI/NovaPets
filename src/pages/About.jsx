@@ -183,7 +183,7 @@ function About() {
             
             <div className="founder-intro">
               <div className="founder-image-placeholder">
-                <img src="/images/pets/founder.png" alt="Founder with rescue cat" className="founder-image" />
+                <img src="/images/pets/founder.png" alt="Founder with rescue cat" className="founder-image" loading="lazy" />
               </div>
               <div className="founder-text">
                 <h3>Why I Started This</h3>

@@ -19,6 +19,7 @@ function ItemDetailModal({ item, categoryId, onClose, onOpenCustomization }) {
             src={`/images/menu-items/${item.id}.jpg`}
             alt={item.name}
             className="detail-image"
+            loading="lazy"
             onError={(e) => {
               const colors = {
                 chicken_bowls: '#FFA726',

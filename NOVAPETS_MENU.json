@@ -21,7 +21,7 @@
     "show_protein_only_in_cart_and_checkout": true,
     "show_protein_on_menu_cards": false,
     "show_protein_on_item_detail": false,
-    "default_size": "S"
+    "default_size": "XS"
   },
   "order_rules": {
     "minimum_order_value": 200,
@@ -30,7 +30,7 @@
   "size_model": {
     "unit": "g",
     "basis": "total_cooked_bowl_weight",
-    "default_size": "S",
+    "default_size": "XS",
     "sizes": {
       "XS": { "label": "Extra Small", "grams": 100, "user_definition": "Trial portion or topper meal" },
       "S": { "label": "Small", "grams": 300, "user_definition": "Light meal or small dogs" },
@@ -58,20 +58,6 @@
       "note": "Very small quantities; optional"
     },
     "bone_broth": { "enabled": true, "price": 0 }
-  },
-  "xs_pricing_policy": {
-    "enabled": true,
-    "flat_price": 80,
-    "available_for_bowl_ids": [
-      "chicken_classic_rice",
-      "chicken_liver_boost",
-      "mutton_classic_rice",
-      "mutton_liver_iron",
-      "fish_sardine_omega",
-      "egg_scrambled_rice",
-      "paneer_classic_rice",
-      "veg_pumpkin_rice"
-    ]
   },
   "categories": [
     {

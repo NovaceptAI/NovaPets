@@ -36,9 +36,8 @@ function Contact() {
                 <a href="https://wa.me/919871188346" className="btn btn-primary" target="_blank" rel="noopener noreferrer">
                   Message on WhatsApp
                 </a>
-                <p className="contact-note">+91 96507 60614</p>
+                <p className="contact-note">+91 98711 88346</p>
               </div>
-
               <div className="contact-method card">
                 <div className="method-icon">📧</div>
                 <h3>Email</h3>

@@ -6,7 +6,7 @@ function FoodTiffin() {
     <div className="food-tiffin-page">
       <section className="tiffin-hero">
         <div className="container container-narrow">
-          <h1 className="text-center">Food & Medicine</h1>
+          <h1 className="text-center">Food Service</h1>
           <p className="subtitle text-center">
             Choose how you want to order — full control or quick & easy
           </p>

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import proteinMultipliers from '../data/proteinMultipliers';
 import './PricingChart.css';
 

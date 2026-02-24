@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import menuData from '../../NOVAPETS_MENU.json';
 import './CustomizationModal.css';
 
@@ -10,10 +10,6 @@ function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
 
   // Calculate price based on selections
   const getBasePrice = () => {
-    if (selectedSize === 'XS' && menuData.xs_pricing_policy.enabled && 
-        menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id)) {
-      return menuData.xs_pricing_policy.flat_price;
-    }
     return item.prices?.[selectedSize] || item.veg_only?.prices?.[selectedSize] || 0;
   };
 
@@ -28,6 +24,9 @@ function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
     const sizeLabel = menuData.size_model.sizes[selectedSize].label;
     const grams = menuData.size_model.sizes[selectedSize].grams;
     const displaySize = `${sizeLabel} (${grams}g)`;
+
+    const topperProtein = eggCount * (menuData.toppers.boiled_egg.protein_per_egg_g || 0);
+    const unitProtein = (item.protein_g?.[selectedSize] || 0) + topperProtein;
 
     const cartItem = {
       categoryId,
@@ -51,7 +50,7 @@ function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
       displaySize: displaySize,
       menuItem: true,
       macros: {
-        protein_g: item.protein_g?.[selectedSize] || 0,
+        protein_g: unitProtein,
         carbs: 0,
         fats: 0,
         calories: 0
@@ -72,6 +71,7 @@ function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
             <img 
               src={`/images/menu-items/${item.id}.jpg`}
               alt={item.name}
+              loading="lazy"
               onError={(e) => {
                 const colors = {
                   chicken_bowls: '#FFA726',
@@ -97,10 +97,7 @@ function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
             <h4>Select Size</h4>
             <div className="size-buttons">
               {Object.entries(menuData.size_model.sizes).map(([size, sizeInfo]) => {
-                const price = size === 'XS' && menuData.xs_pricing_policy.enabled && 
-                             menuData.xs_pricing_policy.available_for_bowl_ids.includes(item.id)
-                  ? menuData.xs_pricing_policy.flat_price
-                  : item.prices?.[size] || item.veg_only?.prices?.[size];
+                const price = item.prices?.[size] || item.veg_only?.prices?.[size];
                 
                 if (!price) return null;
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import MakeYourMeal from '../components/MakeYourMeal';
 import OrderCart from '../components/OrderCart';
 import OrderModal from '../components/OrderModal';
+import { loadCartWithExpiry, saveCartWithExpiry } from '../utils/cartStorage';
 import './MakeYourMealPage.css';
 
 const CART_STORAGE_KEY = 'novapets-custom-cart';
@@ -9,25 +10,15 @@ const CART_STORAGE_KEY = 'novapets-custom-cart';
 function MakeYourMealPage() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [cartItems, setCartItems] = useState(() => {
-    // Load cart from localStorage on mount
-    try {
-      const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-      return savedCart ? JSON.parse(savedCart) : [];
-    } catch (error) {
-      console.error('Error loading cart from localStorage:', error);
-      return [];
-    }
+    // Load cart from localStorage with expiry check
+    return loadCartWithExpiry(CART_STORAGE_KEY);
   });
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // Save cart to localStorage whenever it changes
+  // Save cart to localStorage with expiry whenever it changes
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    } catch (error) {
-      console.error('Error saving cart to localStorage:', error);
-    }
+    saveCartWithExpiry(CART_STORAGE_KEY, cartItems);
   }, [cartItems]);
 
   const handleAddToCart = (data) => {
