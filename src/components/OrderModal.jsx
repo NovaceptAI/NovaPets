@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import ingredientMacros from '../data/ingredientMacros';
 import { getDeliveryWindow, generateWhatsAppMessage, getWhatsAppURL } from '../utils/foodCalculations';
+import { BOWL_PROMO_PERCENT, getPromoDiscountAmount } from '../utils/promoPricing';
 import './OrderModal.css';
 
 function OrderModal({ cartItems, onClose, onOrderComplete }) {
@@ -11,6 +13,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   const [showWhatsApp, setShowWhatsApp] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [expandedItems, setExpandedItems] = useState({});
 
   const getQuantity = (item) => {
     const qty = Number(item.quantity);
@@ -18,7 +21,15 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   };
 
   // Calculate totals
-  const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * getQuantity(item)), 0);
+  const subtotalPrice = cartItems.reduce((sum, item) => sum + (item.price * getQuantity(item)), 0);
+  // Only apply promo to non-XS items
+  const promoEligibleSubtotal = cartItems.reduce((sum, item) => {
+    if (item.size === 'XS') return sum;
+    return sum + (item.price * getQuantity(item));
+  }, 0);
+  const hasPromoEligibleItems = promoEligibleSubtotal > 0;
+  const promoDiscount = getPromoDiscountAmount(promoEligibleSubtotal);
+  const discountedFoodTotal = subtotalPrice - promoDiscount;
   const totalProtein = cartItems.reduce((sum, item) => sum + ((item.macros?.protein_g || 0) * getQuantity(item)), 0);
   const totalItems = cartItems.reduce((sum, item) => sum + getQuantity(item), 0);
 
@@ -26,19 +37,64 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   const calculateDeliveryFee = () => {
     if (!deliveryWindow) return 0;
     
-    // South Delhi: FREE above ₹100, ₹40 below ₹100
+    // South Delhi: FREE above ₹100, ₹60 below ₹100
     if (deliveryWindow.isSouthDelhi) {
-      return totalPrice < 100 ? 40 : 0;
+      return subtotalPrice < 100 ? 60 : 0;
     }
     
     // Outside South Delhi:
-    if (totalPrice >= 500) return 0; // FREE above ₹500
-    if (totalPrice < 200) return 60;  // ₹60 under ₹200
+    if (subtotalPrice >= 500) return 0; // FREE above ₹500
+    if (subtotalPrice < 200) return 60;  // ₹60 under ₹200
     return 40; // ₹40 between ₹200-500
   };
 
   const deliveryFee = calculateDeliveryFee();
-  const finalTotal = totalPrice + deliveryFee;
+  const finalTotal = discountedFoodTotal + deliveryFee;
+
+  const getProteinLabel = (type) => {
+    const categories = ['proteins', 'fish', 'eggs'];
+
+    for (let index = 0; index < categories.length; index += 1) {
+      const category = categories[index];
+      if (ingredientMacros[category] && ingredientMacros[category][type]) {
+        return ingredientMacros[category][type].label;
+      }
+    }
+
+    return type;
+  };
+
+  const getBaseLabel = (type) => ingredientMacros.bases[type]?.label || type;
+
+  const toggleExpandedItem = (index) => {
+    setExpandedItems((prev) => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
+  const getReviewMeta = (item, quantity) => {
+    const parts = [];
+
+    if (quantity > 1) {
+      parts.push(`Qty ${quantity}`);
+    }
+
+    if (item.menuItem) {
+      if (item.displaySize) {
+        parts.push(item.displaySize);
+      }
+    } else if (item.tier?.label) {
+      parts.push(item.tier.label);
+    }
+
+    if (item.macros?.protein_g > 0) {
+      const protein = Math.round((item.macros.protein_g * quantity) * 10) / 10;
+      parts.push(`${protein}g protein`);
+    }
+
+    return parts.join(' · ');
+  };
 
   const handlePincodeChange = (value) => {
     // Only allow numeric input
@@ -110,7 +166,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
       pincode,
       deliveryTime,
       deliveryWindow,
-      totalPrice
+      totalPrice: subtotalPrice
     };
 
     const message = generateWhatsAppMessage(completeOrderData);
@@ -235,6 +291,124 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                 {errors.deliveryTime && <p className="error-message">{errors.deliveryTime}</p>}
               </div>
 
+              <div className="order-review-section">
+                <div className="review-section-header">
+                  <h4>Review Your Items</h4>
+                  <span>{totalItems} {totalItems === 1 ? 'item' : 'items'}</span>
+                </div>
+                <div className="review-items">
+                  {cartItems.map((item, index) => {
+                    const quantity = getQuantity(item);
+                    const linePrice = item.price * quantity;
+                    const isExpanded = expandedItems[index] ?? (cartItems.length === 1);
+                    const hasDetails = item.menuItem
+                      ? !!item.description || !!(item.toppers && (item.toppers.eggs > 0 || item.toppers.fruit))
+                      : !!(item.selections.proteins?.length || item.selections.protein?.type)
+                        || !!(item.selections.base?.type && item.selections.base?.grams > 0)
+                        || !!(item.selections.vegetables && item.selections.vegetables.length > 0)
+                        || !!(item.selections.toppers?.broth_ml > 0)
+                        || !!item.selections.toppers?.butter;
+
+                    return (
+                      <div className="review-item-card" key={`${item.displayName || item.name}-${index}`}>
+                        <div className="review-item-main">
+                          <div className="review-item-copy">
+                            <h5>{quantity > 1 ? `${quantity} x ${item.displayName || item.name}` : (item.displayName || item.name)}</h5>
+                            <p>{getReviewMeta(item, quantity)}</p>
+                          </div>
+                          <div className="review-item-price">₹{linePrice}</div>
+                        </div>
+
+                        {hasDetails && (
+                          <button
+                            type="button"
+                            className="review-item-toggle"
+                            onClick={() => toggleExpandedItem(index)}
+                            aria-expanded={isExpanded}
+                          >
+                            {isExpanded ? 'Hide details' : 'View details'}
+                          </button>
+                        )}
+
+                        {isExpanded && (
+                          <div className="review-item-details">
+                            {item.menuItem ? (
+                              <>
+                                {item.description && <p className="review-item-description">{item.description}</p>}
+                                <div className="review-detail-row">
+                                  <span>Base bowl</span>
+                                  <span>₹{item.basePrice}</span>
+                                </div>
+                                {item.toppers && (item.toppers.eggs > 0 || item.toppers.fruit) && (
+                                  <div className="review-detail-row">
+                                    <span>Toppers</span>
+                                    <span>
+                                      {item.toppers.eggs > 0 && `${item.toppers.eggs}x Egg${item.toppers.eggs > 1 ? 's' : ''}`}
+                                      {item.toppers.eggs > 0 && item.toppers.fruit && ', '}
+                                      {item.toppers.fruit && 'Fruit'}
+                                      {' '}· ₹{item.topperPrice || 0}
+                                    </span>
+                                  </div>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                {item.selections.proteins && item.selections.proteins.length > 0 ? (
+                                  <div className="review-detail-row">
+                                    <span>Proteins</span>
+                                    <span>
+                                      {item.selections.proteins.map((protein, proteinIndex) => (
+                                        <span key={proteinIndex}>
+                                          {getProteinLabel(protein.type)} ({protein.grams}g)
+                                          {proteinIndex < item.selections.proteins.length - 1 ? ', ' : ''}
+                                        </span>
+                                      ))}
+                                    </span>
+                                  </div>
+                                ) : item.selections.protein?.type ? (
+                                  <div className="review-detail-row">
+                                    <span>Protein</span>
+                                    <span>{getProteinLabel(item.selections.protein.type)} ({item.selections.protein.grams}g)</span>
+                                  </div>
+                                ) : null}
+
+                                {item.selections.base?.type && item.selections.base?.grams > 0 && (
+                                  <div className="review-detail-row">
+                                    <span>Base</span>
+                                    <span>{getBaseLabel(item.selections.base.type)} ({item.selections.base.grams}g)</span>
+                                  </div>
+                                )}
+
+                                {item.selections.vegetables && item.selections.vegetables.length > 0 && (
+                                  <div className="review-detail-row">
+                                    <span>Veggies</span>
+                                    <span>{item.selections.vegetables.map((veg) => `${veg.grams}g`).join(', ')}</span>
+                                  </div>
+                                )}
+
+                                {item.selections.toppers?.broth_ml > 0 && (
+                                  <div className="review-detail-row">
+                                    <span>Broth</span>
+                                    <span>{item.selections.toppers.broth_ml}ml</span>
+                                  </div>
+                                )}
+
+                                {item.selections.toppers?.butter && (
+                                  <div className="review-detail-row">
+                                    <span>Butter</span>
+                                    <span>Yes</span>
+                                  </div>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Order Summary */}
               <div className="order-summary-section">
                 <h4>Order Summary</h4>
@@ -248,9 +422,25 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     <span>{Math.round(totalProtein * 10) / 10}g</span>
                   </div>
                   <div className="summary-row">
-                    <span>Food Total</span>
-                    <span>₹{totalPrice}</span>
+                    <span>Bowls Subtotal</span>
+                    <span>₹{subtotalPrice}</span>
                   </div>
+                  {hasPromoEligibleItems ? (
+                    <>
+                      <div className="summary-row">
+                        <span>Promo ({BOWL_PROMO_PERCENT}% OFF)</span>
+                        <span>-₹{promoDiscount}</span>
+                      </div>
+                      <div className="summary-row">
+                        <span>Food Total</span>
+                        <span>₹{discountedFoodTotal}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="summary-note">
+                      <small>Promo is not applicable on XS bowls.</small>
+                    </div>
+                  )}
                   {deliveryWindow && (
                     <div className="summary-row">
                       <span>Delivery Fee</span>
@@ -299,9 +489,15 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                 <div className="preview-card">
                   <p><strong>Delivery:</strong> {deliveryWindow.window}</p>
                   <p><strong>Location:</strong> {pincode} {deliveryWindow.isSouthDelhi ? '(South Delhi)' : ''}</p>
-                  <p><strong>Total Items:</strong> {cartItems.length}</p>
+                  <p><strong>Total Items:</strong> {totalItems}</p>
                   <p><strong>Total Protein:</strong> {Math.round(totalProtein * 10) / 10}g</p>
-                  <p><strong>Total Amount:</strong> ₹{totalPrice}</p>
+                  <p><strong>Bowls Subtotal:</strong> ₹{subtotalPrice}</p>
+                  {hasPromoEligibleItems ? (
+                    <p><strong>Promo ({BOWL_PROMO_PERCENT}% OFF):</strong> -₹{promoDiscount}</p>
+                  ) : (
+                    <p><strong>Promo:</strong> Not applicable on XS bowls</p>
+                  )}
+                  <p><strong>Total Amount:</strong> ₹{finalTotal}</p>
                 </div>
               </div>
             </div>
@@ -333,7 +529,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                   pincode,
                   deliveryTime,
                   deliveryWindow,
-                  totalPrice
+                  totalPrice: subtotalPrice
                 }))}
                 target="_blank"
                 rel="noopener noreferrer"

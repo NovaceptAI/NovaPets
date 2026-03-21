@@ -121,6 +121,21 @@
   font-size: 22px;
   font-weight: 700;
   color: #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-price-original {
+  text-decoration: line-through;
+  color: #999;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.detail-price-promo {
+  color: #2e7d32;
+  font-weight: 700;
 }
 
 .detail-customizable {

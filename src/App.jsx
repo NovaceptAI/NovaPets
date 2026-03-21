@@ -1,6 +1,7 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import WhatsAppFloat from './components/WhatsAppFloat';
 import BackToTop from './components/BackToTop';
 import './App.css';
@@ -9,7 +10,6 @@ import './components/WhatsAppFloat.css';
 // Lazy load page components
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
-const CatBoarding = lazy(() => import('./pages/CatBoarding'));
 const FoodTiffin = lazy(() => import('./pages/FoodTiffin'));
 const NovaPetsMenu = lazy(() => import('./pages/NovaPetsMenu'));
 const MakeYourMealPage = lazy(() => import('./pages/MakeYourMealPage'));
@@ -26,7 +26,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/about" element={<About />} />
-              <Route path="/cat-boarding" element={<CatBoarding />} />
+              <Route path="/cat-boarding" element={<Navigate to="/" replace />} />
               <Route path="/food-tiffin" element={<FoodTiffin />} />
               <Route path="/novapets-menu" element={<NovaPetsMenu />} />
               <Route path="/make-your-meal" element={<MakeYourMealPage />} />
@@ -35,6 +35,7 @@ function App() {
             </Routes>
           </Suspense>
         </main>
+        <Footer />
         <WhatsAppFloat />
         <BackToTop />
       </div>

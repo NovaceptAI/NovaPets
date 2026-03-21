@@ -119,6 +119,29 @@ function Contact() {
         </div>
       </section>
 
+      <section className="contact-social">
+        <div className="container container-narrow">
+          <h2 className="text-center mb-4">Follow Us</h2>
+          <div className="social-links-grid">
+            <a href="https://instagram.com/novapets.in" target="_blank" rel="noopener noreferrer" className="social-link-card card">
+              <span className="social-link-icon">📸</span>
+              <h3>Instagram</h3>
+              <p>Daily kitchen updates, pet stories & behind-the-scenes</p>
+            </a>
+            <a href="https://facebook.com/novapets.in" target="_blank" rel="noopener noreferrer" className="social-link-card card">
+              <span className="social-link-icon">👍</span>
+              <h3>Facebook</h3>
+              <p>Community updates, rescue stories & events</p>
+            </a>
+            <a href="https://youtube.com/@novapets" target="_blank" rel="noopener noreferrer" className="social-link-card card">
+              <span className="social-link-icon">▶️</span>
+              <h3>YouTube</h3>
+              <p>Cooking sessions, pet care tips & rescue journeys</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className="contact-outro">
         <div className="container container-narrow">
           <div className="outro-card card text-center">

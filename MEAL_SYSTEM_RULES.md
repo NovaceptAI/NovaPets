@@ -57,13 +57,16 @@ These percentages determine the **cooked weight distribution** in each bowl:
 
 ### 3. Why These Numbers Matter
 
-- **These numbers must exist in internal logic/code** for calculations
+- These numbers define the nutrition framework and recipe philosophy.
 - **NOT shown in user-facing UI** (unless user explicitly requests transparency)
 - Used to:
-  - Calculate actual protein content per size
-  - Validate recipe consistency
-  - Generate nutritional information
-  - Price calculation reference
+  - Keep bowl composition intent consistent by size
+  - Validate recipe consistency during menu design
+  - Generate nutritional reference values
+  - Serve as planning/reference guidance
+
+**Important implementation note:**  
+At runtime, menu rendering and checkout use per-item values from `NOVAPETS_MENU.json` (`prices` and `protein_g`) rather than recalculating from percentage tables.
 
 ---
 
@@ -114,125 +117,61 @@ NEVER:
 
 ## Custom Meals (Build-Your-Own)
 
-### Core Principle: **PROTEIN FIRST, THEN CALCULATE BOWL**
+### Core Principle: **VARIABLE INGREDIENT PRICING + LIVE FEEDBACK**
 
-> **CRITICAL:** Custom meals must fix protein FIRST, then calculate rice + veggies to reach target bowl size. The flow is NEVER reversed.
+> **CRITICAL (Current Implementation):** Custom meal price is variable and ingredient-driven. Tier is used as classification feedback, not as fixed billing.
 
-### 1. Custom Meal Flow (MUST FOLLOW THIS ORDER)
+### 1. Custom Meal Flow (Current Behavior)
 
 ```
-Step 1: User selects protein TYPE
+Step 1: User selects one or more proteins (up to 4)
          ↓
-Step 2: User selects protein GRAMS
+Step 2: User sets grams (or egg count) for selected proteins
          ↓
-Step 3: System calculates PROTEIN TIER (S/M/L)
+Step 3: User sets base type + grams (default base starts at 100g)
          ↓
-Step 4: System calculates PRICE from protein
+Step 4: User adds vegetables and sets grams
          ↓
-Step 5: System auto-fills RICE + VEGGIES to hit bowl size
+Step 5: User adds optional toppers
          ↓
-Step 6: (Optional) User switches to "Veg-Heavy" mode
-         → Rice decreases, Veggies increase
-         → Protein UNCHANGED
+Step 6: System recalculates macros, tier, and price in real time
 ```
 
-### 2. Protein Tiers (LOCKED THRESHOLDS)
+### 2. Protein Tiers (Classification)
 
-| Tier | Protein Range | Price | Use Case |
-|------|---------------|-------|----------|
+| Tier | Protein Range | Reference Value | Use Case |
+|------|---------------|-----------------|----------|
 | **S** | 0-30g | ₹180 | Light meals, toppers |
 | **M** | 31-60g | ₹300 | Regular daily meals |
 | **L** | 61-100g | ₹480 | Power meals, active dogs |
 
-**NO XL TIER. Maximum protein: 100g.**
+Tier label/value is shown for guidance.  
+Final custom price is calculated from actual selected ingredients.
 
-### 3. Protein Tier ≠ Bowl Size (CRITICAL FIX)
-
-**WRONG ASSUMPTION (common bug):**
-- ❌ Tier S → Must be Small bowl
-- ❌ Tier M → Must be Medium bowl
-- ❌ Tier L → Must be Large bowl
-
-**CORRECT LOGIC:**
-
-Protein tier is **independent** of bowl size. Bowl size is **derived AFTER protein** is selected.
-
-#### Example 1: 60g Protein (Tier M)
-- Can be served as:
-  - **Small bowl** (300g total): 60g protein + 160g rice + 80g veggies
-  - **Medium bowl** (500g total): 60g protein + 300g rice + 140g veggies
-
-#### Example 2: 90g Protein (Tier L)
-- Cannot be served as Small bowl (90g protein > 120g max for S)
-- Can be served as:
-  - **Medium bowl** (500g total): 90g protein + 280g rice + 130g veggies
-  - **Large bowl** (700g total): 90g protein + 420g rice + 190g veggies
-
-### 4. Bowl Size Constraints Based on Protein
-
-Based on the protein percentages in section 2:
-
-- **Small bowl (300g max):** Maximum protein = 120g
-- **Medium bowl (500g max):** Maximum protein = 225g
-- **Large bowl (700g max):** Maximum protein = 350g
-
-**Validation Rules:**
-```
-IF user_protein_g > 120g:
-  disable_small_bowl = true
-  
-IF user_protein_g > 225g:
-  disable_medium_bowl = true
-  
-IF user_protein_g > 350g:
-  show_error = "Maximum protein is 100g (custom tier limit)"
-```
-
-### 5. Bowl Fill Rules (Deterministic)
-
-After protein is fixed, calculate remaining components:
-
-#### Default Mode (Regular Bowl)
+### 3. Pricing Formula (Current Code)
 
 ```
-total_bowl_weight = selected_size (300g / 500g / 700g)
-protein_g = user_selected_protein_g (FIXED)
-veggies_default_percentage = 20%
-veggies_g = total_bowl_weight × 0.20
+Protein price =
+  Σ [ (protein_grams / 100) × base_rate × protein_multiplier ]
 
-remaining_g = total_bowl_weight - protein_g - veggies_g
-rice_g = remaining_g
-
-EXAMPLE (500g bowl, 80g protein):
-- protein_g = 80g (fixed)
-- veggies_g = 500 × 0.20 = 100g
-- rice_g = 500 - 80 - 100 = 320g
+Total price =
+  protein_price
+  + (base_grams × 0.04)
+  + (veg_grams × 0.04)
+  + butter_add_on (₹10 if selected)
 ```
 
-#### Veg-Heavy Mode (Optimized)
+Notes:
+- Bone broth is free.
+- Multiple proteins are supported and priced independently.
 
-```
-total_bowl_weight = selected_size
-protein_g = user_selected_protein_g (STILL FIXED)
-veggies_heavy_percentage = 30-35% (instead of 20%)
+### 4. Input Constraints (Current UI)
 
-IF veg_heavy_selected:
-  veggies_g = total_bowl_weight × 0.30  // or 0.35
-  rice_g = total_bowl_weight - protein_g - veggies_g
-
-EXAMPLE (500g bowl, 80g protein, veg-heavy):
-- protein_g = 80g (STILL fixed)
-- veggies_g = 500 × 0.30 = 150g (increased)
-- rice_g = 500 - 80 - 150 = 270g (decreased)
-```
-
-### 6. What NOT to Do (Common Errors)
-
-❌ **DO NOT** let rice/veggies input change protein grams  
-❌ **DO NOT** auto-scale protein based on bowl size selection  
-❌ **DO NOT** tie protein tier directly to bowl size  
-❌ **DO NOT** allow user to manually adjust protein after tier is calculated  
-❌ **DO NOT** recalculate protein when switching veg-heavy mode
+- Per-protein grams input capped at 500g in UI.
+- Base grams input capped at 500g in UI.
+- Per-vegetable grams input capped at 500g in UI.
+- No bowl-size selection step in current custom flow.
+- No protein-to-bowl-capacity validation step in current custom flow.
 
 ---
 
@@ -262,84 +201,45 @@ Each menu item should have:
 
 ### For Custom Meals (MakeYourMeal.jsx)
 
-#### Current Issues to Fix:
+#### Current Implementation Notes:
 
-1. ❌ User can freely adjust all components simultaneously
-2. ❌ Bowl size drives protein amount (backwards)
-3. ❌ No validation preventing protein > bowl capacity
-4. ❌ Tier thresholds don't match menu pricing (0-24g / 25-45g / 46-999g)
+1. ✅ User can customize proteins, base, and vegetables directly.
+2. ✅ Tier thresholds are aligned to current config:
+   - S: 0-30g
+   - M: 31-60g
+   - L: 61-100g
+3. ✅ Pricing is variable based on ingredient grams + multipliers.
+4. ℹ️ No bowl-size selection step in current custom builder.
 
-#### Required Logic Flow:
+#### Implemented Logic Flow:
 
 ```javascript
-// STEP 1: User selects protein type
-handleProteinTypeChange(proteinType) {
-  // Just store the type
-}
-
-// STEP 2: User selects protein grams
-handleProteinGramsChange(grams) {
-  // Store protein grams (max 100g for custom meals)
-  // Calculate tier: S (0-30g), M (31-60g), L (61-100g)
-  // Calculate price from protein
-  // Auto-suggest bowl sizes that can fit this protein
-}
-
-// STEP 3: User selects bowl size
-handleBowlSizeChange(size) {
-  // Validate: Does selected protein fit in this size?
-  // Calculate remaining space: total_weight - protein_g
-  // Auto-fill: 20% veggies, rest rice
-}
-
-// STEP 4: (Optional) User toggles veg-heavy
-handleVegHeavyToggle(enabled) {
-  // Keep protein_g fixed
-  // If enabled: increase veggies to 30%, decrease rice
-  // If disabled: reset to 20% veggies
-}
-
-// NEVER ALLOW:
-// - Manual rice input that would squeeze out protein
-// - Bowl size change that forces protein recalculation
-// - Protein change after price is calculated (must restart)
+// 1) add/remove proteins (max 4)
+// 2) set grams (or egg count)
+// 3) set base type and grams (default 100g base)
+// 4) add/remove veggies and set grams
+// 5) optional toppers
+// 6) recompute macros, tier, and variable price
 ```
 
 ### Validation Checkpoints
 
-Before adding to cart, verify:
+Current:
+- Protein should be selected (> 0g total).
+- UI caps grams inputs at 500 per control.
+
+Optional product guardrail (if you want strict bowl cap):
 
 ```javascript
 function validateCustomMeal(meal) {
   const errors = [];
   
-  // 1. Protein is set
   if (!meal.protein_g || meal.protein_g < 1) {
     errors.push("Protein must be selected");
   }
   
-  // 2. Protein within tier limits
-  if (meal.protein_g > 100) {
-    errors.push("Maximum protein is 100g for custom meals");
-  }
-  
-  // 3. Protein fits in selected bowl size
-  const maxProteinForSize = {
-    S: 120,
-    M: 225,
-    L: 350
-  };
-  
-  if (meal.protein_g > maxProteinForSize[meal.bowl_size]) {
-    errors.push(`${meal.protein_g}g protein doesn't fit in ${meal.bowl_size} bowl`);
-  }
-  
-  // 4. Total weight matches selected size
-  const expectedWeight = { S: 300, M: 500, L: 700 }[meal.bowl_size];
-  const actualWeight = meal.protein_g + meal.rice_g + meal.veggies_g;
-  
-  if (Math.abs(actualWeight - expectedWeight) > 5) {
-    errors.push("Bowl weight calculation error");
+  if (meal.total_weight_g > 500) {
+    errors.push("Custom bowl cannot exceed 500g");
   }
   
   return errors;
@@ -357,18 +257,16 @@ function validateCustomMeal(meal) {
 - ❌ Never change protein based on variant
 
 ### Custom Meals
-- ✅ Protein selected FIRST
 - ✅ Tier calculated from protein (S: 0-30g, M: 31-60g, L: 61-100g)
-- ✅ Bowl size DERIVED from protein
-- ✅ Rice + veggies auto-filled
-- ❌ Never tie tier to bowl size
-- ❌ Never let bowl size drive protein
+- ✅ Price calculated from ingredient grams + multipliers
+- ✅ Base starts at 100g by default and is editable
+- ✅ Vegetables are user-selected and editable
+- ℹ️ No bowl-size derivation step in current custom flow
 
 ### Both Systems
 - ✅ Protein is the anchor
-- ✅ Carbs and veggies are the flex
-- ✅ Total bowl weight is locked
-- ✅ Veg-heavy reduces rice, not protein
+- ✅ Carbs and veggies are flexible
+- ℹ️ Menu cards use item-level `prices` and `protein_g` from `NOVAPETS_MENU.json`
 
 ---
 

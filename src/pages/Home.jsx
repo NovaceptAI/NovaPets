@@ -1,9 +1,140 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import menuData from '../../NOVAPETS_MENU.json';
+import { BOWL_PROMO_PERCENT, getPromoPrice } from '../utils/promoPricing';
 import './Home.css';
+
+const FEATURED_FIXED_ITEM_ID = 'chicken_classic_rice';
+
+const getLocalDayKey = (date = new Date()) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const createSeedFromString = (value) => {
+  let seed = 0;
+
+  for (let index = 0; index < value.length; index += 1) {
+    seed = (seed * 31 + value.charCodeAt(index)) >>> 0;
+  }
+
+  return seed || 1;
+};
+
+const createSeededRandom = (seed) => {
+  let current = seed >>> 0;
+
+  return () => {
+    current = (current * 1664525 + 1013904223) >>> 0;
+    return current / 4294967296;
+  };
+};
+
+const shuffleWithSeed = (items, seedKey) => {
+  const shuffled = [...items];
+  const random = createSeededRandom(createSeedFromString(seedKey));
+
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+
+  return shuffled;
+};
+
+const getItemPriceForSize = (item, size) => {
+  if (item.prices?.[size] !== undefined) {
+    return item.prices[size];
+  }
+
+  if (item.veg_only?.prices?.[size] !== undefined) {
+    return item.veg_only.prices[size];
+  }
+
+  return null;
+};
+
+const getFlattenedMenuItems = () => (
+  menuData.categories.flatMap((category) => {
+    if (category.subgroups) {
+      return category.subgroups.flatMap((subgroup) => (
+        subgroup.items.map((item) => ({
+          ...item,
+          categoryId: category.id
+        }))
+      ));
+    }
+
+    return (category.items || []).map((item) => ({
+      ...item,
+      categoryId: category.id
+    }));
+  })
+);
+
+const buildFeaturedMenuItems = (dayKey) => {
+  const defaultSize = menuData.ui_rules.default_size;
+  const allItems = getFlattenedMenuItems()
+    .map((item) => {
+      const price = getItemPriceForSize(item, defaultSize);
+
+      if (price === null) {
+        return null;
+      }
+
+      const isPromoEligible = defaultSize !== 'XS';
+
+      return {
+        id: item.id,
+        name: item.name,
+        description: item.description,
+        categoryId: item.categoryId,
+        link: `/novapets-menu#${item.categoryId}`,
+        imageSrc: `/images/menu-items/${item.id}.jpg`,
+        size: defaultSize,
+        price,
+        promoPrice: isPromoEligible ? getPromoPrice(price) : price,
+        showPromo: isPromoEligible
+      };
+    })
+    .filter(Boolean);
+
+  const fixedItem = allItems.find((item) => item.id === FEATURED_FIXED_ITEM_ID) || null;
+  const rotatingItems = allItems.filter((item) => item.id !== FEATURED_FIXED_ITEM_ID);
+  const shuffledRotatingItems = shuffleWithSeed(rotatingItems, `${dayKey}:${defaultSize}`);
+
+  if (!fixedItem) {
+    return shuffledRotatingItems.slice(0, 3);
+  }
+
+  return [fixedItem, ...shuffledRotatingItems.slice(0, 2)];
+};
 
 function Home() {
   const [kitchenStatus, setKitchenStatus] = useState('live');
+  const [orderCount, setOrderCount] = useState(0);
+  const featuredMenuItems = buildFeaturedMenuItems(getLocalDayKey());
+
+  // Order counter: starts at 0, +1 per hour between 9am-7pm (today only)
+  useEffect(() => {
+    const calcOrders = () => {
+      const now = new Date();
+      const hour = now.getHours();
+      let todayOrders = 0;
+      if (hour >= 9 && hour < 19) {
+        todayOrders = hour - 9;
+      } else if (hour >= 19) {
+        todayOrders = 10;
+      }
+      setOrderCount(todayOrders);
+    };
+
+    calcOrders();
+    const interval = setInterval(calcOrders, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Check kitchen hours (closed 10pm-8am)
   useEffect(() => {
@@ -47,14 +178,11 @@ function Home() {
     const startAnimation = () => {
       const layer = document.querySelector('.ingredient-layer');
       if (!layer) {
-        console.log('Ingredient layer not found');
         return;
       }
 
       // Clear any existing ingredients first
       layer.innerHTML = '';
-
-      console.log('Starting ingredient animation');
 
       // Preload images
       ambientImages.forEach(src => {
@@ -93,8 +221,6 @@ function Home() {
           layer.appendChild(img);
           activeImages.push(img);
 
-          console.log('Added ingredient:', img.src, 'at position', index + 1);
-
           // Fade in
           setTimeout(() => {
             if (!isCancelled) {
@@ -120,7 +246,6 @@ function Home() {
 
     // Cleanup
     return () => {
-      console.log('Cleaning up ingredient animation');
       isCancelled = true;
       clearTimeout(initTimeout);
       timeouts.forEach(timeout => clearTimeout(timeout));
@@ -161,16 +286,16 @@ function Home() {
       <div className="scrolling-bowls-bar">
         <div className="scrolling-bowls-track">
           <div className="scrolling-bowls-content">
-            <img src="/images/menu-items/chicken_classic_rice.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/mutton_beans_power.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/fish_salmon_premium_coat.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/chicken_pumpkin_comfort.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/egg_scrambled_rice.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/fish_basa_gentle.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/mutton_classic_rice.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/chicken_sweet_potato.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/fish_tuna_strength.jpg" alt="" loading="lazy" />
-            <img src="/images/menu-items/mutton_pumpkin_strength.jpg" alt="" loading="lazy" />
+            <img src="/images/menu-items/chicken_classic_rice.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/mutton_beans_power.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/fish_salmon_premium_coat.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/chicken_pumpkin_comfort.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/egg_scrambled_rice.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/fish_basa_gentle.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/mutton_classic_rice.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/chicken_sweet_potato.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/fish_tuna_strength.jpg" alt="" loading="eager" decoding="async" />
+            <img src="/images/menu-items/mutton_pumpkin_strength.jpg" alt="" loading="eager" decoding="async" />
           </div>
           <div className="scrolling-bowls-content" aria-hidden="true">
             <img src="/images/menu-items/chicken_classic_rice.jpg" alt="" loading="lazy" />
@@ -213,55 +338,48 @@ function Home() {
               </div>
             </div>
 
-            {/* Pet Portrait */}
-            <div className="hero-portrait fade-in">
-              <img src="/images/pets/pet_portrait12.png" alt="Happy pets" className="portrait-img" loading="lazy" />
+            {/* Pet Portrait with Order Counter */}
+            <div className="hero-portrait-row fade-in">
+              <div className="order-counter-value">
+                <span className="counter-number">{orderCount.toLocaleString('en-IN')}</span>
+                <span className="counter-suffix">bowls</span>
+              </div>
+              <div className="hero-portrait">
+                <img src="/images/pets/pet_portrait12.png" alt="Happy pets" className="portrait-img" loading="lazy" />
+              </div>
+              <div className="order-counter-label">
+                <span className="counter-icon">📦</span>
+                <span>Served Today</span>
+              </div>
             </div>
 
             <div className="hero-buttons fade-in">
               <Link to="/novapets-menu" className="btn btn-primary">Menu</Link>
               <Link to="/make-your-meal" className="btn btn-secondary">Custom Meal</Link>
             </div>
-            <br />
-            <br />
-            {/* Today's Fresh Menu - Inside Hero */}
+            <div className="home-promo-banner">🔥 Flat {BOWL_PROMO_PERCENT}% OFF on S, M & L bowls</div>
+            {/* Fresh Menu - Inside Hero */}
             <div style={{marginTop: '2rem'}}>
-              <h2 className="section-title">🍽️ Today's Fresh Menu</h2>
-              <p className="section-subtitle">Hot meals cooked fresh today in South Delhi</p>
+              <h2 className="section-title">🍽️ Fresh Menu Cooking Now</h2>
+              <p className="section-subtitle">Fresh bowls cooking now.</p>
               
               <div className="menu-grid">
-                <div className="menu-card">
-                  <div className="menu-badge">Most Popular</div>
-                  <h3>Chicken & Rice Bowl</h3>
-                  <p className="menu-desc">Boiled chicken breast, brown rice, carrots</p>
-                  <div className="menu-meta">
-                    <span>🔥 Cooking now</span>
-                    <span className="menu-price">₹80 <span style={{fontSize: '0.75em', color: '#888'}}>(XS)</span></span>
+                {featuredMenuItems.map((item, index) => (
+                  <div className="menu-card" key={item.id}>
+                    {index === 0 && <div className="menu-badge">Most Popular</div>}
+                    <h3>{item.name}</h3>
+                    <p className="menu-desc">{item.description}</p>
+                    <div className="menu-meta">
+                      <span>{index === 0 ? '🔥 Cooking now' : '⏱️ Ready in 2 hrs'}</span>
+                      <span className="menu-price">
+                        {item.showPromo && <span className="menu-price-original">₹{item.price}</span>}
+                        <span className="menu-price-promo">₹{item.promoPrice}</span>
+                        <span className="menu-price-size">({item.size})</span>
+                      </span>
+                    </div>
+                    <Link to={item.link} className="btn btn-small btn-primary">Order Now</Link>
                   </div>
-                  <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
-                </div>
-
-                <div className="menu-card">
-                  <h3>Fish & Veggies</h3>
-                  <p className="menu-desc">Basa fish, pumpkin, sweet potato</p>
-                  <div className="menu-meta">
-                    <span>⏱️ Ready in 2 hrs</span>
-                    <span className="menu-price">₹660 <span style={{fontSize: '0.75em', color: '#888'}}>(L)</span></span>
-                  </div>
-                  <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
-                </div>
-
-                <div className="menu-card">
-                  <h3>Mutton & Beans Power Bowl</h3>
-                  <p className="menu-desc">Lean mutton, white rice, green beans</p>
-                  <div className="menu-meta">
-                    <span>⏱️ Ready in 2 hrs</span>
-                    <span className="menu-price">₹420 <span style={{fontSize: '0.75em', color: '#888'}}>(M)</span></span>
-                  </div>
-                  <Link to="/food-tiffin" className="btn btn-small btn-primary">Order Now</Link>
-                </div>
-
-              
+                ))}
               </div>
             </div>
           </div>
@@ -313,7 +431,7 @@ function Home() {
               <li>We choose fresh — even when it's harder.</li>
             </ul>
 
-            <p className="belief-note">Limited batches. Limited delivery slots.</p>
+            {/* <p className="belief-note">Limited batches. Limited delivery slots.</p> */}
           </div>
         </div>
       </section>

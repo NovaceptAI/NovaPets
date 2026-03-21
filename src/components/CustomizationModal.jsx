@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import menuData from '../../NOVAPETS_MENU.json';
+import { getPromoPrice } from '../utils/promoPricing';
 import './CustomizationModal.css';
 
 function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
@@ -203,7 +204,11 @@ function CustomizationModal({ item, categoryId, onClose, onAddToCart }) {
             </button>
           </div>
           <button className="add-item-btn" onClick={handleAddToCart}>
-            Add Item | ₹{totalPrice}
+            {selectedSize !== 'XS' ? (
+              <>Add Item | <span className="add-btn-original">₹{totalPrice}</span> ₹{getPromoPrice(totalPrice)}</>
+            ) : (
+              <>Add Item | ₹{totalPrice}</>
+            )}
           </button>
         </div>
       </div>

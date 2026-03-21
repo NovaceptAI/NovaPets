@@ -1,12 +1,13 @@
+import { getPromoPrice } from '../utils/promoPricing';
 import './ItemDetailModal.css';
 
-function ItemDetailModal({ item, categoryId, onClose, onOpenCustomization }) {
+function ItemDetailModal({ item, categoryId, selectedSize = 'XS', onClose, onOpenCustomization }) {
   const handleAddClick = () => {
     onOpenCustomization(item, categoryId);
   };
 
-  // Get default price (S size)
-  const defaultPrice = item.prices?.S || item.veg_only?.prices?.S || 0;
+  // Show price for currently selected menu size (defaults to XS)
+  const defaultPrice = item.prices?.[selectedSize] || item.veg_only?.prices?.[selectedSize] || 0;
 
   return (
     <div className="item-detail-overlay" onClick={onClose}>
@@ -44,7 +45,16 @@ function ItemDetailModal({ item, categoryId, onClose, onOpenCustomization }) {
           <h2 className="detail-title">{item.name}</h2>
 
           <div className="detail-price-row">
-            <span className="detail-price">₹{defaultPrice}</span>
+            <span className="detail-price">
+              {selectedSize !== 'XS' ? (
+                <>
+                  <span className="detail-price-original">₹{defaultPrice}</span>
+                  <span className="detail-price-promo">₹{getPromoPrice(defaultPrice)}</span>
+                </>
+              ) : (
+                <span className="detail-price-promo">₹{defaultPrice}</span>
+              )}
+            </span>
             <span className="detail-customizable">Customisable</span>
           </div>
 

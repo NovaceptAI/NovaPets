@@ -385,14 +385,14 @@ function MakeYourMeal({ onOrderClick }) {
                       const proteinPrice = protein.grams > 0 ? calculateProteinPrice(protein.type, protein.grams) : 0;
                       return protein.grams > 0 && (
                         <li key={index}>
-                          <span>{allProteins[protein.type]?.label} (Raw): {protein.grams}g</span>
+                          <span>{allProteins[protein.type]?.label}: {protein.grams}g</span>
                           <span className="ingredient-price">₹{proteinPrice}</span>
                         </li>
                       );
                     })}
                     {selections.base.type && selections.base.grams > 0 && (
                       <li>
-                        <span>{ingredientMacros.bases[selections.base.type]?.label} (Raw): {selections.base.grams}g</span>
+                        <span>{ingredientMacros.bases[selections.base.type]?.label}: {selections.base.grams}g</span>
                         <span className="ingredient-price">₹{calculateBasePrice(selections.base.grams)}</span>
                       </li>
                     )}
@@ -400,7 +400,7 @@ function MakeYourMeal({ onOrderClick }) {
                       const vegPrice = veg.grams > 0 ? calculateVegPrice(veg.grams) : 0;
                       return veg.grams > 0 && (
                         <li key={index}>
-                          <span>{ingredientMacros.vegetables[veg.type]?.label} (Raw): {veg.grams}g</span>
+                          <span>{ingredientMacros.vegetables[veg.type]?.label}: {veg.grams}g</span>
                           <span className="ingredient-price">₹{vegPrice}</span>
                         </li>
                       );
@@ -418,11 +418,18 @@ function MakeYourMeal({ onOrderClick }) {
                       </li>
                     )}
                   </ul>
+                  <p
+                    className="summary-basis-note"
+                    title="Weights follow the basis shown in the list: proteins and veggies are raw-weight references, rice is cooked-weight, and the final bowl is fully cooked/boiled."
+                  >
+                    <span className="summary-basis-note-icon" aria-hidden="true">i</span>
+                    Weights follow the list basis shown; final bowl is fully cooked/boiled.
+                  </p>
                 </div>
 
                 <div className="output-section">
                   <h4>Nutritional Info</h4>
-                  <p className="macros-note">(Calculated from RAW ingredients)</p>
+                  <p className="macros-note">(Proteins/veggies raw basis, rice cooked basis)</p>
                   <div className="macros-grid">
                     <div className="macro-item">
                       <span className="macro-label">Protein</span>

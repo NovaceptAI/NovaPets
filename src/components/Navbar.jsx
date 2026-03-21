@@ -41,7 +41,6 @@ function Navbar() {
           <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
             <li><Link to="/" onClick={closeMenu}>Home</Link></li>
             <li><Link to="/about" onClick={closeMenu}>About Us</Link></li>
-            <li><Link to="/cat-boarding" onClick={closeMenu}>Cat Boarding</Link></li>
             <li><Link to="/food-tiffin" onClick={closeMenu}>Food Service</Link></li>
             <li><Link to="/help" onClick={closeMenu}>Get Involved</Link></li>
             <li><Link to="/contact" className="btn btn-primary btn-small" onClick={closeMenu}>Contact Us</Link></li>

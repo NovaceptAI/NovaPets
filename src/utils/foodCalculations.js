@@ -3,6 +3,7 @@ import proteinTiers from '../data/proteinTiers';
 import southDelhiPincodes from '../data/southDelhiPincodes';
 import delhiPincodes from '../data/delhiPincodes';
 import proteinMultipliers from '../data/proteinMultipliers';
+import { BOWL_PROMO_PERCENT, getPromoDiscountAmount } from './promoPricing';
 
 /**
  * Calculate total macros from selected ingredients
@@ -335,20 +336,28 @@ export const generateWhatsAppMessage = (orderData) => {
   });
 
   // Order Summary
-  const computedFoodTotal = Math.round(cartItems.reduce((sum, item) => sum + getLinePrice(item), 0));
-  const foodTotal = typeof totalPrice === 'number' ? totalPrice : computedFoodTotal;
+  const computedSubtotal = Math.round(cartItems.reduce((sum, item) => sum + getLinePrice(item), 0));
+  const bowlsSubtotal = typeof totalPrice === 'number' ? totalPrice : computedSubtotal;
+  // Only apply promo to non-XS items
+  const promoEligibleSubtotal = cartItems.reduce((sum, item) => {
+    if (item.size === 'XS') return sum;
+    return sum + getLinePrice(item);
+  }, 0);
+  const hasPromoEligibleItems = promoEligibleSubtotal > 0;
+  const promoDiscount = getPromoDiscountAmount(promoEligibleSubtotal);
+  const foodTotal = bowlsSubtotal - promoDiscount;
   const totalProtein = cartItems.reduce((sum, item) => sum + getLineProtein(item), 0);
   
   // Calculate delivery fee with new logic
   let deliveryFee = 0;
   if (deliveryWindow.isSouthDelhi) {
-    // South Delhi: FREE above ₹100, ₹40 below ₹100
-    deliveryFee = foodTotal < 100 ? 40 : 0;
+    // South Delhi: FREE above ₹100, ₹60 below ₹100
+    deliveryFee = bowlsSubtotal < 100 ? 60 : 0;
   } else {
     // Outside South Delhi
-    if (foodTotal >= 500) {
+    if (bowlsSubtotal >= 500) {
       deliveryFee = 0; // FREE above ₹500
-    } else if (foodTotal < 200) {
+    } else if (bowlsSubtotal < 200) {
       deliveryFee = 60; // ₹60 under ₹200
     } else {
       deliveryFee = 40; // ₹40 between ₹200-500
@@ -359,7 +368,13 @@ export const generateWhatsAppMessage = (orderData) => {
   message += `*Order Summary:*\n`;
   message += `• Total Items: ${totalItems}\n`;
   message += `• Total Protein: ${Math.round(totalProtein * 10) / 10}g\n`;
-  message += `• Food Total: ₹${foodTotal}\n`;
+  message += `• Bowls Subtotal: ₹${bowlsSubtotal}\n`;
+  if (hasPromoEligibleItems) {
+    message += `• Promo (${BOWL_PROMO_PERCENT}% OFF): -₹${promoDiscount}\n`;
+    message += `• Food Total: ₹${foodTotal}\n`;
+  } else {
+    message += `• Promo: Not applicable on XS bowls\n`;
+  }
   message += `• Delivery Fee: ${deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}\n`;
   message += `• *Total Payable: ₹${finalTotal}*\n`;
   message += `\n`;

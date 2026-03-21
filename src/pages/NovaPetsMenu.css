@@ -32,10 +32,6 @@
     margin: 0 !important;
   }
 }
-    margin: 0;
-  }
-}
-
 /* Toast Notification */
 .toast-notification {
   position: fixed;

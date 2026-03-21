@@ -1,5 +1,5 @@
-// Ingredient Macro Data - Nutritional values per gram (RAW)
-// All values are for RAW ingredients, no cooking applied
+// Ingredient Macro Data - nutritional values per gram.
+// Proteins/eggs/vegetables are raw-basis; rice bases are cooked-basis.
 
 const ingredientMacros = {
   proteins: {
@@ -126,18 +126,18 @@ const ingredientMacros = {
 
   bases: {
     rice_white: {
-      label: "White Rice (Raw)",
-      protein_per_g: 0.071,
-      fat_per_g: 0.006,
-      carbs_per_g: 0.799,
-      fiber_per_g: 0.013
+      label: "White Rice (Cooked)",
+      protein_per_g: 0.026,
+      fat_per_g: 0.003,
+      carbs_per_g: 0.28,
+      fiber_per_g: 0.004
     },
     rice_brown: {
-      label: "Brown Rice (Raw)",
-      protein_per_g: 0.075,
-      fat_per_g: 0.032,
-      carbs_per_g: 0.763,
-      fiber_per_g: 0.036
+      label: "Brown Rice (Cooked)",
+      protein_per_g: 0.026,
+      fat_per_g: 0.009,
+      carbs_per_g: 0.23,
+      fiber_per_g: 0.018
     }
   },
 

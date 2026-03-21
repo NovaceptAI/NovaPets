@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import menuData from '../../NOVAPETS_MENU.json';
 import PricingChart from './PricingChart';
 import CustomizationModal from './CustomizationModal';
 import ItemDetailModal from './ItemDetailModal';
+import { BOWL_PROMO_PERCENT, getPromoPrice } from '../utils/promoPricing';
 import './NovaPetsMenuDisplay.css';
 
 function NovaPetsMenuDisplay({ onAddToCart }) {
+  const location = useLocation();
   const [selectedSize] = useState(menuData.ui_rules.default_size);
   const [showPricing, setShowPricing] = useState(false);
   const [customizationModal, setCustomizationModal] = useState(null);
@@ -61,6 +64,20 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  useEffect(() => {
+    if (!location.hash) return;
+
+    const categoryId = location.hash.replace('#', '');
+    const timer = setTimeout(() => {
+      const element = document.getElementById(categoryId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 120);
+
+    return () => clearTimeout(timer);
+  }, [location.hash]);
 
   return (
     <div className="novapets-menu-display">
@@ -170,8 +187,17 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                               </div>
                               <h4 className="item-name">{item.name}</h4>
                               <div className="item-price-row">
-                                <div className="item-price-compact">₹{price}</div>
-                                {selectedSize === 'XS' && <span className="xs-badge">XS</span>}
+                                <div className="item-price-compact">
+                                  {selectedSize !== 'XS' ? (
+                                    <>
+                                      <span className="item-price-original">₹{price}</span>
+                                      <span className="item-price-promo">₹{getPromoPrice(price)}</span>
+                                    </>
+                                  ) : (
+                                    <span className="item-price-promo">₹{price}</span>
+                                  )}
+                                </div>
+                                {selectedSize === 'XS' && <span className="xs-badge">XS · {menuData.size_model.sizes.XS.grams}g</span>}
                               </div>
                             </div>
                             <button
@@ -210,8 +236,17 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                           </div>
                           <h4 className="item-name">{item.name}</h4>
                           <div className="item-price-row">
-                            <div className="item-price-compact">₹{vegPrice}</div>
-                            {selectedSize === 'XS' && <span className="xs-badge">XS</span>}
+                            <div className="item-price-compact">
+                              {selectedSize !== 'XS' ? (
+                                <>
+                                  <span className="item-price-original">₹{vegPrice}</span>
+                                  <span className="item-price-promo">₹{getPromoPrice(vegPrice)}</span>
+                                </>
+                              ) : (
+                                <span className="item-price-promo">₹{vegPrice}</span>
+                              )}
+                            </div>
+                            {selectedSize === 'XS' && <span className="xs-badge">XS · {menuData.size_model.sizes.XS.grams}g</span>}
                           </div>
                         </div>
                         <button
@@ -247,8 +282,17 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
                           </div>
                           <h4 className="item-name">{item.name}</h4>
                           <div className="item-price-row">
-                            <div className="item-price-compact">₹{price}</div>
-                            {selectedSize === 'XS' && <span className="xs-badge">XS</span>}
+                            <div className="item-price-compact">
+                              {selectedSize !== 'XS' ? (
+                                <>
+                                  <span className="item-price-original">₹{price}</span>
+                                  <span className="item-price-promo">₹{getPromoPrice(price)}</span>
+                                </>
+                              ) : (
+                                <span className="item-price-promo">₹{price}</span>
+                              )}
+                            </div>
+                            {selectedSize === 'XS' && <span className="xs-badge">XS · {menuData.size_model.sizes.XS.grams}g</span>}
                           </div>
                         </div>
                         <button
@@ -309,6 +353,7 @@ function NovaPetsMenuDisplay({ onAddToCart }) {
         <ItemDetailModal
           item={detailModal.item}
           categoryId={detailModal.categoryId}
+          selectedSize={selectedSize}
           onClose={() => setDetailModal(null)}
           onOpenCustomization={openCustomizationModal}
         />

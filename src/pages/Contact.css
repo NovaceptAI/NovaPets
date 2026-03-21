@@ -161,4 +161,50 @@
   .outro-card {
     padding: 2rem;
   }
+
+  .social-links-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Social Links Section */
+.contact-social {
+  padding: 3rem 0;
+}
+
+.social-links-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.social-link-card {
+  display: block;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  text-decoration: none;
+  color: var(--charcoal-text);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.social-link-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(139, 126, 116, 0.15);
+}
+
+.social-link-icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.social-link-card h3 {
+  margin-bottom: 0.5rem;
+  color: var(--muted-brown);
+}
+
+.social-link-card p {
+  font-size: 0.85rem;
+  color: var(--warm-grey);
+  margin: 0;
 }

@@ -257,11 +257,18 @@ function ChooseFromTiers({ onOrderClick }) {
                         )}
                         {customSelections.toppers.butter && <li>Butter: Yes</li>}
                       </ul>
+                      <p
+                        className="summary-basis-note"
+                        title="Weights follow the basis shown in the list: proteins and veggies are raw-weight references, rice is cooked-weight, and the final bowl is fully cooked/boiled."
+                      >
+                        <span className="summary-basis-note-icon" aria-hidden="true">i</span>
+                        Weights follow the list basis shown; final bowl is fully cooked/boiled.
+                      </p>
                     </div>
 
                     <div className="summary-section">
                       <h5>Nutritional Info</h5>
-                      <p className="macros-note">(From RAW ingredients)</p>
+                      <p className="macros-note">(Proteins/veggies raw basis, rice cooked basis)</p>
                       <div className="macros-grid">
                         <div className="macro-item">
                           <span className="macro-label">Protein</span>
