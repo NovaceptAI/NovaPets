@@ -31,7 +31,7 @@ function Footer() {
             <h4>Get in Touch</h4>
             <ul>
               <li>
-                <a href="https://wa.me/919871188346" target="_blank" rel="noopener noreferrer">
+                <a href="https://wa.me/919650760614" target="_blank" rel="noopener noreferrer">
                   💬 WhatsApp
                 </a>
               </li>

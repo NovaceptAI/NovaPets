@@ -1,0 +1,173 @@
+{
+  "version": "1.0.0",
+  "currency": "INR",
+  "base_meals_per_day": 2,
+  "default_size": "M",
+  "complimentary_inclusions": [
+    "eggs",
+    "seasonal_veggies",
+    "bone_broth",
+    "fruit_topper_2x_week"
+  ],
+  "size_options": {
+    "S": { "label": "Small", "grams": 300, "price_factor": 0.60 },
+    "M": { "label": "Medium", "grams": 500, "price_factor": 1.0 },
+    "L": { "label": "Large", "grams": 700, "price_factor": 1.35 }
+  },
+  "durations": {
+    "weekly": { "label": "Weekly", "days": 7, "meals": 14 },
+    "monthly": { "label": "Monthly", "days": 30, "meals": 60 }
+  },
+  "plans": [
+    {
+      "id": "chicken_only",
+      "name": "Chicken Only",
+      "description": "Mix of all chicken bowls — classic rice, pumpkin, sweet potato, liver boost & more.",
+      "proteins": ["chicken"],
+      "rotation": "Mix between all chicken bowl variants",
+      "pricing": {
+        "weekly": 2700,
+        "monthly": 9800
+      },
+      "per_meal": {
+        "weekly": 193,
+        "monthly": 163
+      }
+    },
+    {
+      "id": "mutton_only",
+      "name": "Mutton Only",
+      "description": "Mix of all mutton bowls — classic rice, pumpkin, beans power, paya & more.",
+      "proteins": ["mutton"],
+      "rotation": "Mix between all mutton bowl variants",
+      "pricing": {
+        "weekly": 3750,
+        "monthly": 13600
+      },
+      "per_meal": {
+        "weekly": 268,
+        "monthly": 227
+      }
+    },
+    {
+      "id": "fish_only",
+      "name": "Fish Only",
+      "description": "Mix of all fish bowls — sardine, mackerel, basa, sole, tuna & salmon.",
+      "proteins": ["fish"],
+      "rotation": "Mix between all fish bowl variants across tiers",
+      "pricing": {
+        "weekly": 4050,
+        "monthly": 14750
+      },
+      "per_meal": {
+        "weekly": 289,
+        "monthly": 246
+      }
+    },
+    {
+      "id": "paneer_chicken",
+      "name": "Paneer + Chicken",
+      "description": "Alternating between paneer/tofu bowls and chicken bowls.",
+      "proteins": ["paneer", "chicken"],
+      "rotation": "Alternating days",
+      "pricing": {
+        "weekly": 2800,
+        "monthly": 10200
+      },
+      "per_meal": {
+        "weekly": 200,
+        "monthly": 170
+      }
+    },
+    {
+      "id": "paneer_mutton",
+      "name": "Paneer + Mutton",
+      "description": "Alternating between paneer/tofu bowls and mutton bowls.",
+      "proteins": ["paneer", "mutton"],
+      "rotation": "Alternating days",
+      "pricing": {
+        "weekly": 3300,
+        "monthly": 12000
+      },
+      "per_meal": {
+        "weekly": 236,
+        "monthly": 200
+      }
+    },
+    {
+      "id": "paneer_fish",
+      "name": "Paneer + Fish",
+      "description": "Alternating between paneer/tofu bowls and fish bowls.",
+      "proteins": ["paneer", "fish"],
+      "rotation": "Alternating days",
+      "pricing": {
+        "weekly": 3500,
+        "monthly": 12700
+      },
+      "per_meal": {
+        "weekly": 250,
+        "monthly": 212
+      }
+    },
+    {
+      "id": "chicken_mutton",
+      "name": "Chicken + Mutton",
+      "description": "Alternating between chicken bowls and mutton bowls.",
+      "proteins": ["chicken", "mutton"],
+      "rotation": "Alternating days",
+      "pricing": {
+        "weekly": 3200,
+        "monthly": 11600
+      },
+      "per_meal": {
+        "weekly": 229,
+        "monthly": 193
+      }
+    },
+    {
+      "id": "chicken_fish",
+      "name": "Chicken + Fish",
+      "description": "Alternating between chicken bowls and fish bowls.",
+      "proteins": ["chicken", "fish"],
+      "rotation": "Alternating days",
+      "pricing": {
+        "weekly": 3400,
+        "monthly": 12300
+      },
+      "per_meal": {
+        "weekly": 243,
+        "monthly": 205
+      }
+    },
+    {
+      "id": "mutton_fish",
+      "name": "Mutton + Fish",
+      "description": "Alternating between mutton bowls and fish bowls.",
+      "proteins": ["mutton", "fish"],
+      "rotation": "Alternating days",
+      "pricing": {
+        "weekly": 3900,
+        "monthly": 14200
+      },
+      "per_meal": {
+        "weekly": 279,
+        "monthly": 237
+      }
+    },
+    {
+      "id": "mix_chef_choice",
+      "name": "Mix (Chef's Choice)",
+      "description": "A different bowl every meal — chicken, mutton, fish, egg, paneer. Maximum variety.",
+      "proteins": ["chicken", "mutton", "fish", "egg", "paneer"],
+      "rotation": "Each meal is a different bowl, curated daily",
+      "pricing": {
+        "weekly": 3100,
+        "monthly": 11200
+      },
+      "per_meal": {
+        "weekly": 221,
+        "monthly": 187
+      }
+    }
+  ]
+}

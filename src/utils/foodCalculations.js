@@ -396,7 +396,7 @@ export const generateWhatsAppMessage = (orderData) => {
  * @param {String} phoneNumber - WhatsApp number (default: NovaPets)
  * @returns {String} - WhatsApp URL
  */
-export const getWhatsAppURL = (message, phoneNumber = '919871188346') => {
+export const getWhatsAppURL = (message, phoneNumber = '919650760614') => {
   // Simple encoding that works better on mobile
   const encodedMessage = encodeURIComponent(message);
   

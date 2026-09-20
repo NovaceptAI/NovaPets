@@ -33,10 +33,10 @@ function Contact() {
                   The fastest way to reach us. Send a message, and we'll get back to you
                   with answers, availability, and next steps.
                 </p>
-                <a href="https://wa.me/919871188346" className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                <a href="https://wa.me/919650760614" className="btn btn-primary" target="_blank" rel="noopener noreferrer">
                   Message on WhatsApp
                 </a>
-                <p className="contact-note">+91 98711 88346</p>
+                <p className="contact-note">+91 96507 60614</p>
               </div>
               <div className="contact-method card">
                 <div className="method-icon">📧</div>

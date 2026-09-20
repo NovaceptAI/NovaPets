@@ -35,3 +35,12 @@ venv/
 env/
 backend/.env
 backend/.pytest_cache/
+
+# Secrets / TLS material (added when initializing this working tree)
+*.key
+*.pem
+*.cer
+*.crt
+ssl-certs/
+new_cert_extracted/
+nginx-*.conf
