@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
 import { getDeliveryWindow, generateWhatsAppMessage, getWhatsAppURL } from '../utils/foodCalculations';
-import { BOWL_PROMO_PERCENT, getPromoDiscountAmount } from '../utils/promoPricing';
 import './OrderModal.css';
 
 function OrderModal({ cartItems, onClose, onOrderComplete }) {
@@ -22,14 +21,6 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
 
   // Calculate totals
   const subtotalPrice = cartItems.reduce((sum, item) => sum + (item.price * getQuantity(item)), 0);
-  // Only apply promo to non-XS items
-  const promoEligibleSubtotal = cartItems.reduce((sum, item) => {
-    if (item.size === 'XS') return sum;
-    return sum + (item.price * getQuantity(item));
-  }, 0);
-  const hasPromoEligibleItems = promoEligibleSubtotal > 0;
-  const promoDiscount = getPromoDiscountAmount(promoEligibleSubtotal);
-  const discountedFoodTotal = subtotalPrice - promoDiscount;
   const totalProtein = cartItems.reduce((sum, item) => sum + ((item.macros?.protein_g || 0) * getQuantity(item)), 0);
   const totalItems = cartItems.reduce((sum, item) => sum + getQuantity(item), 0);
 
@@ -49,7 +40,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
   };
 
   const deliveryFee = calculateDeliveryFee();
-  const finalTotal = discountedFoodTotal + deliveryFee;
+  const finalTotal = subtotalPrice + deliveryFee;
 
   const getProteinLabel = (type) => {
     const categories = ['proteins', 'fish', 'eggs'];
@@ -425,22 +416,6 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     <span>Bowls Subtotal</span>
                     <span>₹{subtotalPrice}</span>
                   </div>
-                  {hasPromoEligibleItems ? (
-                    <>
-                      <div className="summary-row">
-                        <span>Promo ({BOWL_PROMO_PERCENT}% OFF)</span>
-                        <span>-₹{promoDiscount}</span>
-                      </div>
-                      <div className="summary-row">
-                        <span>Food Total</span>
-                        <span>₹{discountedFoodTotal}</span>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="summary-note">
-                      <small>Promo is not applicable on XS bowls.</small>
-                    </div>
-                  )}
                   {deliveryWindow && (
                     <div className="summary-row">
                       <span>Delivery Fee</span>
@@ -492,11 +467,6 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                   <p><strong>Total Items:</strong> {totalItems}</p>
                   <p><strong>Total Protein:</strong> {Math.round(totalProtein * 10) / 10}g</p>
                   <p><strong>Bowls Subtotal:</strong> ₹{subtotalPrice}</p>
-                  {hasPromoEligibleItems ? (
-                    <p><strong>Promo ({BOWL_PROMO_PERCENT}% OFF):</strong> -₹{promoDiscount}</p>
-                  ) : (
-                    <p><strong>Promo:</strong> Not applicable on XS bowls</p>
-                  )}
                   <p><strong>Total Amount:</strong> ₹{finalTotal}</p>
                 </div>
               </div>

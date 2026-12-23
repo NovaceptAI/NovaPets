@@ -21,7 +21,6 @@ class Config:
         os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/novapets")
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    BOWL_PROMO_PERCENT = int(os.getenv("BOWL_PROMO_PERCENT", "30"))
 
     RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
     RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")

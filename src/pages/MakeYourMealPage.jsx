@@ -3,7 +3,6 @@ import MakeYourMeal from '../components/MakeYourMeal';
 import OrderCart from '../components/OrderCart';
 import OrderModal from '../components/OrderModal';
 import { loadCartWithExpiry, saveCartWithExpiry } from '../utils/cartStorage';
-import { BOWL_PROMO_PERCENT } from '../utils/promoPricing';
 import './MakeYourMealPage.css';
 
 const CART_STORAGE_KEY = 'novapets-custom-cart';
@@ -54,7 +53,6 @@ function MakeYourMealPage() {
           <p className="subtitle text-center">
             Build a custom meal for your pet, gram by gram. Choose your protein, base, veggies, and toppers.
           </p>
-          <div className="promo-banner">🔥 Limited Offer: {BOWL_PROMO_PERCENT}% OFF on S, M & L bowls</div>
         </div>
       </section>
 

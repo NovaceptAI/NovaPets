@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
-import { BOWL_PROMO_PERCENT, getPromoDiscountAmount } from '../utils/promoPricing';
 import './OrderCart.css';
 
 function OrderCart({ cartItems, onRemoveItem, onCheckout, onCartOpenChange }) {
@@ -21,14 +20,6 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onCartOpenChange }) {
   // Calculate totals
   const totalItemCount = cartItems.reduce((sum, item) => sum + getQuantity(item), 0);
   const subtotalPrice = cartItems.reduce((sum, item) => sum + (item.price * getQuantity(item)), 0);
-  // Only apply promo to non-XS items
-  const promoEligibleSubtotal = cartItems.reduce((sum, item) => {
-    if (item.size === 'XS') return sum;
-    return sum + (item.price * getQuantity(item));
-  }, 0);
-  const hasPromoEligibleItems = promoEligibleSubtotal > 0;
-  const promoDiscount = getPromoDiscountAmount(promoEligibleSubtotal);
-  const totalPrice = subtotalPrice - promoDiscount;
   const totalProtein = cartItems.reduce((sum, item) => sum + ((item.macros?.protein_g || 0) * getQuantity(item)), 0);
 
   const getProteinLabel = (type) => {
@@ -267,19 +258,9 @@ function OrderCart({ cartItems, onRemoveItem, onCheckout, onCartOpenChange }) {
                 <span>Total Protein</span>
                 <span>{Math.round(totalProtein * 10) / 10}g</span>
               </div>
-              <div className="cart-summary-row">
-                <span>Bowls Subtotal</span>
-                <span>₹{subtotalPrice}</span>
-              </div>
-              {hasPromoEligibleItems && (
-                <div className="cart-summary-row">
-                  <span>Promo ({BOWL_PROMO_PERCENT}% OFF)</span>
-                  <span>-₹{promoDiscount}</span>
-                </div>
-              )}
               <div className="cart-summary-row cart-total">
                 <span>Total Amount</span>
-                <span>₹{totalPrice}</span>
+                <span>₹{subtotalPrice}</span>
               </div>
             </div>
 

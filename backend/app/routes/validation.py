@@ -1,5 +1,6 @@
 from flask import Blueprint, request
 
+from ..services.catalog import CatalogError
 from ..services.order_rules import OrderValidationError, summarize_cart
 
 
@@ -18,5 +19,7 @@ def checkout_summary():
         )
     except OrderValidationError as error:
         return {"error": str(error)}, 400
+    except CatalogError:
+        return {"error": "Pricing is temporarily unavailable. Please try again shortly."}, 503
 
     return result
