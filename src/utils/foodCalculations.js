@@ -3,6 +3,7 @@ import proteinTiers from '../data/proteinTiers';
 import southDelhiPincodes from '../data/southDelhiPincodes';
 import delhiPincodes from '../data/delhiPincodes';
 import proteinMultipliers from '../data/proteinMultipliers';
+import { WHATSAPP_NUMBER } from '../data/contact';
 
 /**
  * Calculate total macros from selected ingredients
@@ -381,7 +382,7 @@ export const generateWhatsAppMessage = (orderData) => {
  * @param {String} phoneNumber - WhatsApp number (default: NovaPets)
  * @returns {String} - WhatsApp URL
  */
-export const getWhatsAppURL = (message, phoneNumber = '919650760614') => {
+export const getWhatsAppURL = (message, phoneNumber = WHATSAPP_NUMBER) => {
   // Simple encoding that works better on mobile
   const encodedMessage = encodeURIComponent(message);
   

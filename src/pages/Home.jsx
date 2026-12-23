@@ -109,27 +109,7 @@ const buildFeaturedMenuItems = (dayKey) => {
 
 function Home() {
   const [kitchenStatus, setKitchenStatus] = useState('live');
-  const [orderCount, setOrderCount] = useState(0);
   const featuredMenuItems = buildFeaturedMenuItems(getLocalDayKey());
-
-  // Order counter: starts at 0, +1 per hour between 9am-7pm (today only)
-  useEffect(() => {
-    const calcOrders = () => {
-      const now = new Date();
-      const hour = now.getHours();
-      let todayOrders = 0;
-      if (hour >= 9 && hour < 19) {
-        todayOrders = hour - 9;
-      } else if (hour >= 19) {
-        todayOrders = 10;
-      }
-      setOrderCount(todayOrders);
-    };
-
-    calcOrders();
-    const interval = setInterval(calcOrders, 60000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Check kitchen hours (closed 10pm-8am)
   useEffect(() => {
@@ -333,18 +313,9 @@ function Home() {
               </div>
             </div>
 
-            {/* Pet Portrait with Order Counter */}
             <div className="hero-portrait-row fade-in">
-              <div className="order-counter-value">
-                <span className="counter-number">{orderCount.toLocaleString('en-IN')}</span>
-                <span className="counter-suffix">bowls</span>
-              </div>
               <div className="hero-portrait">
                 <img src="/images/pets/pet_portrait12.png" alt="Happy pets" className="portrait-img" loading="lazy" />
-              </div>
-              <div className="order-counter-label">
-                <span className="counter-icon">📦</span>
-                <span>Served Today</span>
               </div>
             </div>
 
@@ -498,9 +469,6 @@ function Home() {
               Not a factory. Not a warehouse.<br />
               Just people cooking fresh meals every day.
             </p>
-            <div className="text-center mt-3">
-              <Link to="/cat-boarding" className="btn btn-secondary">See Our HomeCare & Day Stay</Link>
-            </div>
           </div>
         </div>
       </section>

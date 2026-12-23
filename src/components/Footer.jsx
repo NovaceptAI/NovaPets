@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { whatsappLink } from '../data/contact';
 import './Footer.css';
 
 function Footer() {
@@ -9,18 +10,19 @@ function Footer() {
           {/* Brand */}
           <div className="footer-brand">
             <Link to="/" className="footer-logo">
-              <img src="/NovaPetsLogo.png" alt="NovaPets" className="footer-logo-img" loading="lazy" />
+              <img src="/NovaPetsWordmark.png" alt="NovaPets" className="footer-logo-img" loading="lazy" />
             </Link>
-            <p className="footer-tagline">Fresh, home-cooked meals for pets.<br />A real kitchen in South Delhi.</p>
+            <p className="footer-tagline">Fresh food, portraits, gifts and care<br />for the pets you love.</p>
           </div>
 
           {/* Quick Links */}
           <div className="footer-links">
             <h4>Quick Links</h4>
             <ul>
-              <li><Link to="/novapets-menu">Menu</Link></li>
+              <li><Link to="/novapets-menu">Food Menu</Link></li>
               <li><Link to="/make-your-meal">Custom Meal</Link></li>
-              <li><Link to="/food-tiffin">Food Service</Link></li>
+              <li><Link to="/portraits">Portraits</Link></li>
+              <li><Link to="/shop">T-shirts, Cards and Gifts</Link></li>
               <li><Link to="/about">About Us</Link></li>
               <li><Link to="/contact">Contact</Link></li>
             </ul>
@@ -30,11 +32,13 @@ function Footer() {
           <div className="footer-contact">
             <h4>Get in Touch</h4>
             <ul>
-              <li>
-                <a href="https://wa.me/919650760614" target="_blank" rel="noopener noreferrer">
-                  💬 WhatsApp
-                </a>
-              </li>
+              {whatsappLink() && (
+                <li>
+                  <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+                    💬 WhatsApp
+                  </a>
+                </li>
+              )}
               <li>
                 <a href="mailto:admin@novapets.in">📧 admin@novapets.in</a>
               </li>
