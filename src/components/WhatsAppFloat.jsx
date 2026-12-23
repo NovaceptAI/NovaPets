@@ -1,9 +1,10 @@
-function WhatsAppFloat({ isHidden = false }) {
-  const phoneNumber = "919871188346"; // WhatsApp format with country code
-  const message = "Hi! I'd like to know more about NovaPets services.";
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+import { whatsappLink } from '../data/contact';
 
-  if (isHidden) {
+function WhatsAppFloat({ isHidden = false }) {
+  const message = "Hi! I'd like to know more about NovaPets services.";
+  const whatsappUrl = whatsappLink(message);
+
+  if (isHidden || !whatsappUrl) {
     return null;
   }
 

@@ -8,6 +8,7 @@ import './App.css';
 import './components/WhatsAppFloat.css';
 
 // Lazy load page components
+const Portraits = lazy(() => import('./pages/Portraits'));
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const FoodTiffin = lazy(() => import('./pages/FoodTiffin'));
@@ -24,7 +25,9 @@ function App() {
         <main>
           <Suspense fallback={<div className="loading-spinner">Loading...</div>}>
             <Routes>
-              <Route path="/" element={<Home />} />
+              <Route path="/" element={<Portraits />} />
+              <Route path="/portraits" element={<Navigate to="/" replace />} />
+              <Route path="/food" element={<Home />} />
               <Route path="/about" element={<About />} />
               <Route path="/cat-boarding" element={<Navigate to="/" replace />} />
               <Route path="/food-tiffin" element={<FoodTiffin />} />
