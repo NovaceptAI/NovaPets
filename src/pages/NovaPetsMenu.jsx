@@ -5,7 +5,6 @@ import OrderModal from '../components/OrderModal';
 import OrderCart from '../components/OrderCart';
 import WhatsAppFloat from '../components/WhatsAppFloat';
 import { loadCartWithExpiry, saveCartWithExpiry } from '../utils/cartStorage';
-import { BOWL_PROMO_PERCENT } from '../utils/promoPricing';
 import './NovaPetsMenu.css';
 
 const CART_STORAGE_KEY = 'novapets-cart';
@@ -55,7 +54,6 @@ function NovaPetsMenu() {
       <section className="menu-hero">
         <div className="container">
           <h2 className="menu-header">Daily Nutrition Bowls</h2>
-          <div className="promo-banner">🔥 Limited Offer: {BOWL_PROMO_PERCENT}% OFF on S, M & L bowls</div>
         </div>
       </section>
 

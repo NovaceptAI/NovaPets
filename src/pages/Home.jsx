@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import menuData from '../../NOVAPETS_MENU.json';
-import { BOWL_PROMO_PERCENT, getPromoPrice } from '../utils/promoPricing';
 import './Home.css';
 
 const FEATURED_FIXED_ITEM_ID = 'chicken_classic_rice';
@@ -84,8 +83,6 @@ const buildFeaturedMenuItems = (dayKey) => {
         return null;
       }
 
-      const isPromoEligible = defaultSize !== 'XS';
-
       return {
         id: item.id,
         name: item.name,
@@ -94,9 +91,7 @@ const buildFeaturedMenuItems = (dayKey) => {
         link: `/novapets-menu#${item.categoryId}`,
         imageSrc: `/images/menu-items/${item.id}.jpg`,
         size: defaultSize,
-        price,
-        promoPrice: isPromoEligible ? getPromoPrice(price) : price,
-        showPromo: isPromoEligible
+        price
       };
     })
     .filter(Boolean);
@@ -328,7 +323,6 @@ function Home() {
               <Link to="/novapets-menu" className="btn btn-primary">Menu</Link>
               <Link to="/make-your-meal" className="btn btn-secondary">Custom Meal</Link>
             </div>
-            <div className="home-promo-banner">🔥 Flat {BOWL_PROMO_PERCENT}% OFF on S, M & L bowls</div>
             {/* Fresh Menu - Inside Hero */}
             <div style={{marginTop: '2rem'}}>
               <h2 className="section-title">🍽️ Fresh Menu Cooking Now</h2>
@@ -343,8 +337,7 @@ function Home() {
                     <div className="menu-meta">
                       <span>{index === 0 ? '🔥 Cooking now' : '⏱️ Ready in 2 hrs'}</span>
                       <span className="menu-price">
-                        {item.showPromo && <span className="menu-price-original">₹{item.price}</span>}
-                        <span className="menu-price-promo">₹{item.promoPrice}</span>
+                        <span className="menu-price-current">₹{item.price}</span>
                         <span className="menu-price-size">({item.size})</span>
                       </span>
                     </div>

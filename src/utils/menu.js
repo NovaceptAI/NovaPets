@@ -1,5 +1,4 @@
 import menuData from '../../NOVAPETS_MENU.json';
-import { getPromoDiscountAmount, getPromoPrice } from './promoPricing';
 
 export const CART_KEY = 'novapets-cart';
 
@@ -50,17 +49,12 @@ export const findBowls = (categoryId, search) => {
   return FAVOURITES.map((id) => ALL_BOWLS.find((item) => item.id === id)).filter(Boolean);
 };
 
-// The offer covers every size except the 100 g first taste, as in the cart
-export const bowlPrice = (item, size) => {
-  const full = (item.prices || item.veg_only?.prices)?.[size];
-  if (full === undefined) return null;
-  return { full, now: size === 'XS' ? full : getPromoPrice(full) };
-};
+export const bowlPrice = (item, size) => (item.prices || item.veg_only?.prices)?.[size] ?? null;
 
 // The same shape that the menu page puts in the cart
 export const toCartItem = (item, size) => {
   const info = menuData.size_model.sizes[size];
-  const { full } = bowlPrice(item, size);
+  const price = bowlPrice(item, size);
 
   return {
     categoryId: item.categoryId,
@@ -70,8 +64,8 @@ export const toCartItem = (item, size) => {
     description: item.description,
     size,
     sizeLabel: info.label,
-    price: full,
-    basePrice: full,
+    price,
+    basePrice: price,
     topperPrice: 0,
     quantity: 1,
     toppers: { eggs: 0, fruit: false },
@@ -104,7 +98,8 @@ export const removeFromCart = (cart, itemId, size) => {
 // Works out the total the way the cart itself does
 export const cartSummary = (cart) => {
   const quantity = (entry) => entry.quantity || 1;
-  const sum = (entries) => entries.reduce((total, entry) => total + entry.price * quantity(entry), 0);
-  const discount = getPromoDiscountAmount(sum(cart.filter((entry) => entry.size !== 'XS')));
-  return { count: cart.reduce((total, entry) => total + quantity(entry), 0), total: sum(cart) - discount };
+  return {
+    count: cart.reduce((total, entry) => total + quantity(entry), 0),
+    total: cart.reduce((total, entry) => total + entry.price * quantity(entry), 0)
+  };
 };

@@ -17,13 +17,3 @@ main {
   color: #666;
 }
 
-.promo-banner {
-  margin: 0.75rem auto 0;
-  padding: 0.6rem 1rem;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fff4cf 0%, #ffe9a3 100%);
-  color: #5f4a00;
-  font-weight: 700;
-  text-align: center;
-  border: 1px solid rgba(149, 111, 0, 0.2);
-}

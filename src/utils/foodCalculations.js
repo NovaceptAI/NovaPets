@@ -4,7 +4,6 @@ import southDelhiPincodes from '../data/southDelhiPincodes';
 import delhiPincodes from '../data/delhiPincodes';
 import proteinMultipliers from '../data/proteinMultipliers';
 import { WHATSAPP_NUMBER } from '../data/contact';
-import { BOWL_PROMO_PERCENT, getPromoDiscountAmount } from './promoPricing';
 
 /**
  * Calculate total macros from selected ingredients
@@ -339,14 +338,6 @@ export const generateWhatsAppMessage = (orderData) => {
   // Order Summary
   const computedSubtotal = Math.round(cartItems.reduce((sum, item) => sum + getLinePrice(item), 0));
   const bowlsSubtotal = typeof totalPrice === 'number' ? totalPrice : computedSubtotal;
-  // Only apply promo to non-XS items
-  const promoEligibleSubtotal = cartItems.reduce((sum, item) => {
-    if (item.size === 'XS') return sum;
-    return sum + getLinePrice(item);
-  }, 0);
-  const hasPromoEligibleItems = promoEligibleSubtotal > 0;
-  const promoDiscount = getPromoDiscountAmount(promoEligibleSubtotal);
-  const foodTotal = bowlsSubtotal - promoDiscount;
   const totalProtein = cartItems.reduce((sum, item) => sum + getLineProtein(item), 0);
   
   // Calculate delivery fee with new logic
@@ -364,18 +355,12 @@ export const generateWhatsAppMessage = (orderData) => {
       deliveryFee = 40; // ₹40 between ₹200-500
     }
   }
-  const finalTotal = foodTotal + deliveryFee;
+  const finalTotal = bowlsSubtotal + deliveryFee;
 
   message += `*Order Summary:*\n`;
   message += `• Total Items: ${totalItems}\n`;
   message += `• Total Protein: ${Math.round(totalProtein * 10) / 10}g\n`;
   message += `• Bowls Subtotal: ₹${bowlsSubtotal}\n`;
-  if (hasPromoEligibleItems) {
-    message += `• Promo (${BOWL_PROMO_PERCENT}% OFF): -₹${promoDiscount}\n`;
-    message += `• Food Total: ₹${foodTotal}\n`;
-  } else {
-    message += `• Promo: Not applicable on XS bowls\n`;
-  }
   message += `• Delivery Fee: ${deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}\n`;
   message += `• *Total Payable: ₹${finalTotal}*\n`;
   message += `\n`;

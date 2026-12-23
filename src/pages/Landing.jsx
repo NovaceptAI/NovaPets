@@ -18,7 +18,6 @@ import {
   removeFromCart
 } from '../utils/menu';
 import { loadPet, savePet } from '../utils/pet';
-import { BOWL_PROMO_PERCENT } from '../utils/promoPricing';
 import './Landing.css';
 
 const GIFT_PICKS = ['hoodie', 'card-printed', 'tshirt-women', 'mug', 'dog-tshirt', 'tote'];
@@ -159,10 +158,8 @@ function Landing() {
             ))}
           </div>
 
-          <p className="np-offer">
-            Prices are for {size.grams} g bowls. {pet.size === 'XS'
-              ? `Bigger bowls are ${BOWL_PROMO_PERCENT}% off.`
-              : `The ${BOWL_PROMO_PERCENT}% offer is already taken off.`}
+          <p className="np-size-note">
+            Prices are for {size.grams} g bowls.
           </p>
 
           {bowls.length === 0 && (
@@ -192,10 +189,7 @@ function Landing() {
                     )}
                   </div>
                   <h3>{bowl.name.replace(/ Bowl$/, '')}</h3>
-                  <p className="np-price">
-                    ₹{price.now}
-                    {price.now !== price.full && <s>₹{price.full}</s>}
-                  </p>
+                  <p className="np-price">₹{price}</p>
                   <p className="np-desc">{bowl.description.replace(/\s*\u2014\s*/g, ', ')}</p>
                 </article>
               );

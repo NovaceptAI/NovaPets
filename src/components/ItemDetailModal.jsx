@@ -1,4 +1,3 @@
-import { getPromoPrice } from '../utils/promoPricing';
 import './ItemDetailModal.css';
 
 function ItemDetailModal({ item, categoryId, selectedSize = 'XS', onClose, onOpenCustomization }) {
@@ -46,14 +45,7 @@ function ItemDetailModal({ item, categoryId, selectedSize = 'XS', onClose, onOpe
 
           <div className="detail-price-row">
             <span className="detail-price">
-              {selectedSize !== 'XS' ? (
-                <>
-                  <span className="detail-price-original">₹{defaultPrice}</span>
-                  <span className="detail-price-promo">₹{getPromoPrice(defaultPrice)}</span>
-                </>
-              ) : (
-                <span className="detail-price-promo">₹{defaultPrice}</span>
-              )}
+              <span className="detail-price-current">₹{defaultPrice}</span>
             </span>
             <span className="detail-customizable">Customisable</span>
           </div>
