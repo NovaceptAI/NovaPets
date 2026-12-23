@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ingredientMacros from '../data/ingredientMacros';
-import { getDeliveryWindow, generateWhatsAppMessage, getWhatsAppURL } from '../utils/foodCalculations';
+import { getDeliveryWindow, getSlotHours, generateWhatsAppMessage, getWhatsAppURL } from '../utils/foodCalculations';
 import './OrderModal.css';
 
 function OrderModal({ cartItems, onClose, onOrderComplete }) {
@@ -38,6 +38,9 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
     if (subtotalPrice < 200) return 60;  // ₹60 under ₹200
     return 40; // ₹40 between ₹200-500
   };
+
+  // South Delhi hours show until a pincode from the rest of Delhi is entered
+  const inSouthDelhi = !deliveryWindow?.isValid || deliveryWindow.isSouthDelhi;
 
   const deliveryFee = calculateDeliveryFee();
   const finalTotal = subtotalPrice + deliveryFee;
@@ -265,7 +268,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     className={`time-option ${deliveryTime === 'lunch' ? 'active' : ''} ${errors.deliveryTime ? 'input-error' : ''}`}
                   >
                     <span className="time-icon">🌞</span>
-                    <span className="time-label">Lunch (12–3 PM)</span>
+                    <span className="time-label">Lunch ({getSlotHours('lunch', inSouthDelhi)})</span>
                   </button>
 
                   <button
@@ -276,7 +279,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     className={`time-option ${deliveryTime === 'dinner' ? 'active' : ''} ${errors.deliveryTime ? 'input-error' : ''}`}
                   >
                     <span className="time-icon">🌙</span>
-                    <span className="time-label">Dinner (6–9 PM)</span>
+                    <span className="time-label">Dinner ({getSlotHours('dinner', inSouthDelhi)})</span>
                   </button>
                 </div>
                 {errors.deliveryTime && <p className="error-message">{errors.deliveryTime}</p>}

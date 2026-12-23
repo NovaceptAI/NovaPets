@@ -189,6 +189,25 @@ export const calculatePrice = (proteinInput, proteinGrams = 0, toppers = {}, bas
   return Math.round(totalPrice);
 };
 
+// The only place the delivery hours are written on the site.
+// Keep in step with backend/app/constants/delivery.py
+const DELIVERY_HOURS = {
+  lunch: { southDelhi: '11am-1pm', restOfDelhi: '1pm-3pm' },
+  dinner: { southDelhi: '6pm-8pm', restOfDelhi: '8pm-10pm' }
+};
+
+/**
+ * Delivery hours for a meal slot. South Delhi hours unless told otherwise.
+ * @param {String} deliveryTime - "lunch" or "dinner"
+ * @param {Boolean} isSouthDelhi
+ * @returns {String} - e.g. "11am-1pm"
+ */
+export const getSlotHours = (deliveryTime, isSouthDelhi = true) => {
+  const hours = DELIVERY_HOURS[deliveryTime];
+  if (!hours) return '';
+  return isSouthDelhi ? hours.southDelhi : hours.restOfDelhi;
+};
+
 /**
  * Determine delivery window based on pincode and selected time
  * @param {String|Number} pincode - User's pincode
@@ -212,13 +231,7 @@ export const getDeliveryWindow = (pincode, deliveryTime) => {
   
   const isSouthDelhi = southDelhiPincodes.includes(pincodeNum);
 
-  let window = '';
-
-  if (deliveryTime === 'lunch') {
-    window = isSouthDelhi ? '11am-1pm' : '1pm-3pm';
-  } else if (deliveryTime === 'dinner') {
-    window = isSouthDelhi ? '6pm-8pm' : '8pm-10pm';
-  }
+  const window = getSlotHours(deliveryTime, isSouthDelhi);
 
   return {
     isValid: true,
@@ -367,8 +380,7 @@ export const generateWhatsAppMessage = (orderData) => {
 
   // Delivery
   message += `*Delivery Details:*\n`;
-  message += `• Time Slot: ${deliveryTime === 'lunch' ? 'Lunch (12–3 PM)' : 'Dinner (6–9 PM)'}\n`;
-  message += `• Expected Window: ${deliveryWindow.window}\n`;
+  message += `• Time Slot: ${deliveryTime === 'lunch' ? 'Lunch' : 'Dinner'} (${deliveryWindow.window})\n`;
   message += `\n`;
 
   message += `Hi! I'd like to order these items. Please let me know the next steps. Thank you! 🐾`;
