@@ -65,7 +65,7 @@ export const QUESTIONS = [
   { q: 'Will it look like my pet?', a: 'We match the coat, markings, ears and eye colour. AI can still get a small detail wrong, so one redo is free.' },
   { q: 'What happens to my photo?', a: 'We use it only for your order, which means putting it into an AI picture tool. We never post your pet\u2019s portrait unless you say yes.' },
   { q: 'Can you do two pets together?', a: 'Often, yes. Send a photo of each and we will tell you the price before you pay.' },
-  { q: 'Do you deliver prints?', a: 'Not yet. You get the picture file, and any photo shop can print it.' }
+  { q: 'Can I get it printed?', a: 'Yes. We print portraits on clothes, mugs, canvas and more, and any photo shop can print your picture file.' }
 ];
 
 export const orderMessage = (product, style) => {

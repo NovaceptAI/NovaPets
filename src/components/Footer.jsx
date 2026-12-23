@@ -12,7 +12,7 @@ function Footer() {
             <Link to="/" className="footer-logo">
               <img src="/NovaPetsWordmark.png" alt="NovaPets" className="footer-logo-img" loading="lazy" />
             </Link>
-            <p className="footer-tagline">Portraits, videos and fresh food<br />for the pets you love.</p>
+            <p className="footer-tagline">Portraits, clothes and gifts<br />with the pet you love.</p>
           </div>
 
           {/* Quick Links */}
@@ -20,6 +20,7 @@ function Footer() {
             <h4>Quick Links</h4>
             <ul>
               <li><Link to="/">Pet Portraits</Link></li>
+              <li><Link to="/shop">Clothes and Gifts</Link></li>
               <li><Link to="/food">Pet Food</Link></li>
               <li><Link to="/novapets-menu">Food Menu</Link></li>
               <li><Link to="/make-your-meal">Custom Meal</Link></li>

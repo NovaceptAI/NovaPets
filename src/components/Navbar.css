@@ -121,6 +121,14 @@
 }
 
 @media (max-width: 1024px) {
+  .nav-content {
+    justify-content: flex-end;
+  }
+
+  .logo-image {
+    height: 44px;
+  }
+
   .nav-links {
     gap: 1rem;
     font-size: 0.9rem;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { whatsappLink } from '../data/contact';
+import OrderButton from '../components/OrderButton';
+import ProductArt from '../components/ProductArt';
 import {
   NEW_YEAR,
   PHOTO_TIPS,
@@ -11,26 +12,11 @@ import {
   TURNAROUND,
   orderMessage
 } from '../data/portraits';
+import { ITEMS } from '../data/shop';
 import './Portraits.css';
+import './Shop.css';
 
-function OrderButton({ product, style, className = 'btn btn-primary', children }) {
-  const message = orderMessage(product, style);
-  const link = whatsappLink(message);
-
-  if (!link) {
-    return (
-      <button type="button" className={className} data-message={message} aria-disabled="true">
-        {children}
-      </button>
-    );
-  }
-
-  return (
-    <a href={link} className={className} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  );
-}
+const SHOP_PICKS = ['tshirt-women', 'hoodie', 'mug', 'dog-tshirt'];
 
 function Portraits() {
   const [now] = useState(() => Date.now());
@@ -55,7 +41,7 @@ function Portraits() {
               <span><strong>₹{video.price}</strong> short video</span>
             </p>
             <div className="pp-actions">
-              <OrderButton product="portrait">Order on WhatsApp</OrderButton>
+              <OrderButton message={orderMessage('portrait')}>Order on WhatsApp</OrderButton>
               <a href="#styles" className="btn btn-ghost">See the styles</a>
             </div>
             {canMakeNewYear && <p className="pp-deadline">{NEW_YEAR.lastOrderText}</p>}
@@ -89,7 +75,7 @@ function Portraits() {
                   <h3>{style.name}</h3>
                   <p>{style.text}</p>
                   <p className="pp-tag">{style.sample ? 'AI-made sample' : 'Drawing, not a customer portrait'}</p>
-                  <OrderButton product="portrait" style={style.name} className="pp-link">
+                  <OrderButton message={orderMessage('portrait', style.name)} className="pp-link">
                     Order this style
                   </OrderButton>
                 </div>
@@ -98,7 +84,7 @@ function Portraits() {
             <article className="pp-style pp-suggest">
               <h3>Can&rsquo;t choose?</h3>
               <p>Tell us what your pet is like. The boss of the house, the shy one, the one who steals socks. We&rsquo;ll suggest a style that fits.</p>
-              <OrderButton product="portrait" className="btn btn-primary">Ask us to pick</OrderButton>
+              <OrderButton message={orderMessage('portrait')} className="btn btn-primary">Ask us to pick</OrderButton>
             </article>
           </div>
         </div>
@@ -118,10 +104,32 @@ function Portraits() {
                 <ul>
                   {product.includes.map((item) => <li key={item}>{item}</li>)}
                 </ul>
-                <OrderButton product={product.id}>Order a {product.name.toLowerCase()}</OrderButton>
+                <OrderButton message={orderMessage(product.id)}>Order a {product.name.toLowerCase()}</OrderButton>
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="pp-shop">
+        <div className="container">
+          <h2>Put them on a T-shirt, too</h2>
+          <p className="pp-sub">
+            Clothes for men, women and kids, something for your pet, and gifts for the house.
+            Every price includes the portrait.
+          </p>
+          <div className="pp-shop-row">
+            {SHOP_PICKS.map((id) => {
+              const item = ITEMS.find((entry) => entry.id === id);
+              return (
+                <Link to="/shop" key={id}>
+                  <ProductArt item={item} />
+                  <p>{item.name}, ₹{item.price.toLocaleString('en-IN')}</p>
+                </Link>
+              );
+            })}
+          </div>
+          <Link to="/shop" className="btn btn-primary">See all clothes and gifts</Link>
         </div>
       </section>
 
@@ -181,7 +189,7 @@ function Portraits() {
         <div className="container">
           <h2>Got a favourite photo already?</h2>
           <p>Send it over. Most portraits are back within {TURNAROUND}.</p>
-          <OrderButton product="portrait">Order on WhatsApp</OrderButton>
+          <OrderButton message={orderMessage('portrait')}>Order on WhatsApp</OrderButton>
         </div>
       </section>
     </div>

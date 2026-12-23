@@ -1,5 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppFloat from './components/WhatsAppFloat';
@@ -9,6 +9,7 @@ import './components/WhatsAppFloat.css';
 
 // Lazy load page components
 const Portraits = lazy(() => import('./pages/Portraits'));
+const Shop = lazy(() => import('./pages/Shop'));
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const FoodTiffin = lazy(() => import('./pages/FoodTiffin'));
@@ -17,9 +18,21 @@ const MakeYourMealPage = lazy(() => import('./pages/MakeYourMealPage'));
 const Help = lazy(() => import('./pages/Help'));
 const Contact = lazy(() => import('./pages/Contact'));
 
+// Open each page at the top instead of keeping the last page's scroll position
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
+
 function App() {
   return (
     <Router>
+      <ScrollToTop />
       <div className="app">
         <Navbar />
         <main>
@@ -27,6 +40,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Portraits />} />
               <Route path="/portraits" element={<Navigate to="/" replace />} />
+              <Route path="/shop" element={<Shop />} />
               <Route path="/food" element={<Home />} />
               <Route path="/about" element={<About />} />
               <Route path="/cat-boarding" element={<Navigate to="/" replace />} />
