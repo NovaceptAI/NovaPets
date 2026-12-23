@@ -1,4 +1,4 @@
-// Clothing and gifts printed with the customer's own pet.
+// Clothing, cards and gifts printed with the customer's own pet.
 // Prices are in rupees and include the portrait, printing and delivery within India.
 
 export const DELIVERY = '7 to 12 days';
@@ -9,6 +9,7 @@ export const GROUPS = [
   { id: 'women', name: 'Women' },
   { id: 'kids', name: 'Kids' },
   { id: 'pets', name: 'Pets' },
+  { id: 'cards', name: 'Cards' },
   { id: 'gifts', name: 'Accessories and home' }
 ];
 
@@ -30,6 +31,8 @@ export const ITEMS = [
   { id: 'dog-tshirt', name: 'Dog T-shirt', groups: ['pets'], price: 599, text: 'Their own face on their own back. XS to 5XL.', ask: 'Chest and back length in inches', art: 'dog-tshirt', style: 'royal', print: { left: 42, top: 42, width: 17 } },
   { id: 'bandana', name: 'Bandana', groups: ['pets'], price: 449, text: 'Ties loosely around the neck.', ask: 'Colour', art: 'bandana', style: 'marigold', print: { left: 38, top: 34, width: 24, round: true } },
   { id: 'pet-tag', name: 'Pet tag', groups: ['pets'], price: 449, text: 'Their portrait on a tag for the collar.', ask: 'Name to print, if any', art: 'pet-tag', style: 'himalaya', print: { left: 26, top: 34, width: 48, round: true } },
+  { id: 'card-digital', name: 'Digital card', groups: ['cards'], price: 349, text: 'Your pet, your message, sent to you on WhatsApp. Ready in about a day.', ask: 'Message for the card', art: 'card-digital', style: 'new-year', print: { left: 35.5, top: 21, width: 29 } },
+  { id: 'card-printed', name: 'Printed cards, set of 10', groups: ['cards'], price: 999, text: 'Folded cards with envelopes, for birthdays, thank-yous and festivals.', ask: 'Message inside', art: 'card-printed', style: 'royal', print: { left: 21, top: 22, width: 39 } },
   { id: 'mug', name: 'Mug', groups: ['gifts'], price: 499, text: 'White, 325 ml.', ask: 'Name to print, if any', art: 'mug', style: 'watercolour', print: { left: 26, top: 33, width: 34 } },
   { id: 'tote', name: 'Tote bag', groups: ['gifts'], price: 599, text: 'For the market, books or vet visits.', ask: 'With or without a zip', art: 'tote', style: 'marigold', print: { left: 33, top: 40, width: 34 } },
   { id: 'phone-case', name: 'Phone case', groups: ['gifts'], price: 599, text: 'For many Apple, Samsung and OnePlus phones.', ask: 'Phone model', art: 'phone-case', style: 'marigold', print: { left: 34, top: 33, width: 32 } },

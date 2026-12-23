@@ -18,12 +18,12 @@ function Shop() {
         <div className="container">
           <h1>Your pet, on something you&rsquo;ll use</h1>
           <p className="pp-lead">
-            We turn your photo into an AI-made portrait and print it on clothes and gifts.
+            We turn your photo into an AI-made portrait and put it on clothes, cards and gifts.
             The price includes the portrait and delivery within India.
           </p>
           {isNewYear && (
             <p className="pp-deadline">
-              Printed items will arrive after New Year. For a gift by the 31st, <Link to="/">order the portrait</Link> as a picture.
+              Printed items will arrive after New Year. For the 31st, choose the digital card or a <Link to="/portraits">portrait</Link>.
             </p>
           )}
         </div>
@@ -88,7 +88,7 @@ function Shop() {
               </div>
             ))}
           </dl>
-          <Link to="/" className="pp-link shop-back">See the portrait styles</Link>
+          <Link to="/portraits" className="pp-link shop-back">See the portrait styles</Link>
         </div>
       </section>
     </div>

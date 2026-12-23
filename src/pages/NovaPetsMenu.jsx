@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import NovaPetsMenuDisplay from '../components/NovaPetsMenuDisplay';
 import OrderModal from '../components/OrderModal';
 import OrderCart from '../components/OrderCart';
@@ -10,6 +11,7 @@ import './NovaPetsMenu.css';
 const CART_STORAGE_KEY = 'novapets-cart';
 
 function NovaPetsMenu() {
+  const location = useLocation();
   const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [cartItems, setCartItems] = useState(() => {
     // Load cart from localStorage with expiry check
@@ -74,6 +76,7 @@ function NovaPetsMenu() {
         onCheckout={handleCheckout}
         onClose={() => {}}
         onCartOpenChange={setCartOpen}
+        defaultOpen={Boolean(location.state?.openCart)}
       />
 
       {/* WhatsApp Float - hidden when cart is open */}

@@ -1,4 +1,4 @@
-/* Portraits: the NovaPets home page */
+/* The portraits page. The shop page uses these styles too. */
 .portraits-page h1,
 .portraits-page h2,
 .portraits-page h3 { color: var(--charcoal-text); text-wrap: balance; }

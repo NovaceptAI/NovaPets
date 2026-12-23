@@ -3,8 +3,8 @@ import ingredientMacros from '../data/ingredientMacros';
 import { BOWL_PROMO_PERCENT, getPromoDiscountAmount } from '../utils/promoPricing';
 import './OrderCart.css';
 
-function OrderCart({ cartItems, onRemoveItem, onCheckout, onCartOpenChange }) {
-  const [isOpen, setIsOpen] = useState(false);
+function OrderCart({ cartItems, onRemoveItem, onCheckout, onCartOpenChange, defaultOpen = false }) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   const [expandedItems, setExpandedItems] = useState({});
 
   useEffect(() => {
