@@ -1,8 +1,17 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import './About.css';
 import './Founder.css';
 import './RescueStories.css';
 
 function About() {
+  const { hash } = useLocation();
+
+  // Open at the linked section, such as /about#rescue-stories
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
+
   const rescueStories = [
     {
       id: 1,
@@ -294,7 +303,7 @@ function About() {
       </section>
 
       {/* Rescue Stories Section */}
-      <section className="rescue-stories-section">
+      <section className="rescue-stories-section" id="rescue-stories">
         <div className="container container-narrow">
           <h2 className="text-center mb-3">Rescue Stories</h2>
           <p className="subtitle text-center mb-4">

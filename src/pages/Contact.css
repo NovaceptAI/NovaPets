@@ -161,10 +161,6 @@
   .outro-card {
     padding: 2rem;
   }
-
-  .social-links-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Social Links Section */
@@ -207,4 +203,11 @@
   font-size: 0.85rem;
   color: var(--warm-grey);
   margin: 0;
+}
+
+/* Keep this after the three-column rule above, or it has no effect */
+@media (max-width: 768px) {
+  .social-links-grid {
+    grid-template-columns: 1fr;
+  }
 }

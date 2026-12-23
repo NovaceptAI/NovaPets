@@ -45,6 +45,7 @@ function App() {
               <Route path="/food" element={<Home />} />
               <Route path="/about" element={<About />} />
               <Route path="/cat-boarding" element={<Navigate to="/" replace />} />
+              <Route path="/rescue-stories" element={<Navigate to="/about#rescue-stories" replace />} />
               <Route path="/food-tiffin" element={<FoodTiffin />} />
               <Route path="/novapets-menu" element={<NovaPetsMenu />} />
               <Route path="/make-your-meal" element={<MakeYourMealPage />} />

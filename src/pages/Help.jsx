@@ -124,7 +124,7 @@ function Help() {
                   <li>Help us find forever homes for rescues</li>
                 </ul>
               </div>
-              <Link to="/rescue-stories" className="btn btn-ghost mt-2">Read Stories to Share</Link>
+              <Link to="/about#rescue-stories" className="btn btn-ghost mt-2">Read Stories to Share</Link>
             </div>
 
             <div className="way-card card">
