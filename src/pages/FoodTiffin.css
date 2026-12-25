@@ -1,10 +1,134 @@
 .tiffin-hero {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--soft-yellow) 100%);
-  padding: 4rem 0 3rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 .tiffin-hero h1 {
   color: var(--muted-brown);
+}
+
+/* Options Section */
+.options-section {
+  padding: 4rem 2rem;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 2.5rem;
+  max-width: 1100px;
+  margin: 0 auto 2rem;
+}
+
+.option-card {
+  padding: 2.5rem;
+  background: white;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.option-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  border-color: #f97316;
+}
+
+/* Option Header */
+.option-header {
+  text-align: center;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 1.5rem;
+}
+
+.option-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+.option-header h2 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin-bottom: 0.5rem;
+}
+
+.option-tagline {
+  font-size: 1.125rem;
+  color: #f97316;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Features List */
+.option-features {
+  flex-grow: 1;
+}
+
+.option-features ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.option-features li {
+  font-size: 1.05rem;
+  color: #2d3748;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #f7fafc;
+}
+
+.option-features li:last-child {
+  border-bottom: none;
+}
+
+/* Description */
+.option-description {
+  background: #f7fafc;
+  padding: 1.25rem;
+  border-radius: 8px;
+  border-left: 4px solid #f97316;
+}
+
+.option-description p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #4a5568;
+  line-height: 1.6;
+}
+
+.option-description strong {
+  color: #2d3748;
+}
+
+/* Button */
+.btn-large {
+  padding: 1rem 2rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  width: 100%;
+  text-align: center;
+}
+
+/* Info Banner */
+.info-banner {
+  max-width: 800px;
+  margin: 2rem auto 0;
+  padding: 1.25rem 2rem;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border-radius: 12px;
+  border: 2px solid #fbbf24;
+  text-align: center;
+}
+
+.info-banner p {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #78350f;
 }
 
 .tiffin-intro {
@@ -46,7 +170,7 @@
 }
 
 .tiffin-services {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: white;
 }
 
@@ -90,7 +214,7 @@
 }
 
 .service-list li {
-  padding: 0.75rem 0 0.75rem 2rem;
+  padding: 1.5rem 0 1.5rem 2rem;
   position: relative;
   color: var(--charcoal-text);
   border-bottom: 1px solid rgba(139, 126, 116, 0.15);
@@ -109,7 +233,7 @@
 }
 
 .food-philosophy {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--warm-beige);
 }
 
@@ -146,7 +270,7 @@
 }
 
 .how-it-works {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 
@@ -193,7 +317,7 @@
 }
 
 .tiffin-cta {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: white;
 }
 
@@ -229,7 +353,106 @@
   background-color: var(--cream-white);
 }
 
+/* Menu Info Section */
+.menu-info {
+  padding: 3rem 0;
+  background-color: var(--cream-white);
+}
+
+.info-box {
+  padding: 2.5rem;
+}
+
+.info-box h2 {
+  color: var(--muted-brown);
+  margin-bottom: 2rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.info-item {
+  text-align: center;
+}
+
+.info-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.info-item h4 {
+  color: var(--muted-brown);
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.info-item p {
+  color: var(--warm-grey);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
 @media (max-width: 768px) {
+  .tiffin-hero {
+    padding: 1.5rem 1.5rem 2rem;
+  }
+
+  .options-section {
+    padding: 2.5rem 1.5rem;
+  }
+
+  .options-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .option-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .option-icon {
+    font-size: 2.5rem;
+  }
+
+  .option-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .option-tagline {
+    font-size: 1rem;
+  }
+
+  .option-features li {
+    font-size: 0.95rem;
+    padding: 0.6rem 0;
+  }
+
+  .option-description {
+    padding: 1rem;
+  }
+
+  .option-description p {
+    font-size: 0.9rem;
+  }
+
+  .btn-large {
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  .info-banner {
+    margin-top: 1.5rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .info-banner p {
+    font-size: 0.95rem;
+  }
+
   .services-grid {
     grid-template-columns: 1fr;
   }
@@ -247,5 +470,11 @@
   .philosophy-box,
   .cta-box {
     padding: 2rem;
+  }
+}
+
+@media (max-width: 500px) {
+  .options-grid {
+    gap: 1.5rem;
   }
 }

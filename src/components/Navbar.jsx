@@ -18,8 +18,13 @@ function Navbar() {
       <div className="container">
         <div className="nav-content">
           <Link to="/" className="nav-logo" onClick={closeMenu}>
-            <span className="logo-icon">🐾</span>
-            <span className="logo-text">NovaPets</span>
+            <img 
+              src="/NovaPetsWordmark.png" 
+              alt="NovaPets" 
+              className="logo-image"
+              key="novapets-logo"
+              loading="eager"
+            />
           </Link>
 
           <button 
@@ -34,12 +39,10 @@ function Navbar() {
           </button>
 
           <ul className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
-            <li><Link to="/" onClick={closeMenu}>Home</Link></li>
+            <li><Link to="/novapets-menu" onClick={closeMenu}>Order Food</Link></li>
+            <li><Link to="/portraits" onClick={closeMenu}>Portraits</Link></li>
+            <li><Link to="/shop" onClick={closeMenu}>Shop</Link></li>
             <li><Link to="/about" onClick={closeMenu}>About Us</Link></li>
-            <li><Link to="/founder" onClick={closeMenu}>Our Story</Link></li>
-            <li><Link to="/cat-boarding" onClick={closeMenu}>Cat Boarding</Link></li>
-            <li><Link to="/food-tiffin" onClick={closeMenu}>Food & Medicine</Link></li>
-            <li><Link to="/rescue-stories" onClick={closeMenu}>Rescue Stories</Link></li>
             <li><Link to="/help" onClick={closeMenu}>Get Involved</Link></li>
             <li><Link to="/contact" className="btn btn-primary btn-small" onClick={closeMenu}>Contact Us</Link></li>
           </ul>

@@ -88,9 +88,9 @@ function ChooseFromTiers({ onOrderClick }) {
   };
 
   const tierCards = [
-    { key: 'S', emoji: '🐱', title: 'Tier S', subtitle: 'Small Pets' },
-    { key: 'M', emoji: '🐕', title: 'Tier M', subtitle: 'Medium Pets' },
-    { key: 'L', emoji: '🦮', title: 'Tier L', subtitle: 'Large Pets' }
+    { key: 'S', emoji: '🐱', title: 'Small', subtitle: 'Small Pets (Cats, Small Dogs)' },
+    { key: 'M', emoji: '🐕', title: 'Medium', subtitle: 'Medium Dogs' },
+    { key: 'L', emoji: '🦮', title: 'Large', subtitle: 'Large Dogs' }
   ];
 
   // Calculate current macros if customizing
@@ -108,8 +108,8 @@ function ChooseFromTiers({ onOrderClick }) {
   return (
     <div className="choose-from-tiers">
       <div className="tiers-header">
-        <h2>📦 Choose From Tiers</h2>
-        <p>Pre-portioned meals based on your pet's size. Select a tier, then customize the protein type.</p>
+        <h2>🍽️ NovaPets Menu</h2>
+        <p>Pre-designed balanced bowls based on your pet's size. Select a size, then choose your protein.</p>
       </div>
 
       {!customizing ? (
@@ -153,9 +153,9 @@ function ChooseFromTiers({ onOrderClick }) {
         <div className="tier-customization">
           <div className="customization-header">
             <button onClick={() => setCustomizing(false)} className="back-btn">
-              ← Back to Tiers
+              ← Back to Menu
             </button>
-            <h3>Customize Your {proteinTiers[selectedTier].label}</h3>
+            <h3>Customize Your {proteinTiers[selectedTier].label} Bowl</h3>
           </div>
 
           <div className="customization-container">
@@ -234,7 +234,7 @@ function ChooseFromTiers({ onOrderClick }) {
             {/* Right - Summary */}
             <div className="tier-summary">
               <div className="summary-card">
-                <h4>Your {proteinTiers[selectedTier].label}</h4>
+                <h4>Your {proteinTiers[selectedTier].label} Bowl</h4>
 
                 {customSelections.protein.type ? (
                   <>
@@ -257,11 +257,18 @@ function ChooseFromTiers({ onOrderClick }) {
                         )}
                         {customSelections.toppers.butter && <li>Butter: Yes</li>}
                       </ul>
+                      <p
+                        className="summary-basis-note"
+                        title="Weights follow the basis shown in the list: proteins and veggies are raw-weight references, rice is cooked-weight, and the final bowl is fully cooked/boiled."
+                      >
+                        <span className="summary-basis-note-icon" aria-hidden="true">i</span>
+                        Weights follow the list basis shown; final bowl is fully cooked/boiled.
+                      </p>
                     </div>
 
                     <div className="summary-section">
                       <h5>Nutritional Info</h5>
-                      <p className="macros-note">(From RAW ingredients)</p>
+                      <p className="macros-note">(Proteins/veggies raw basis, rice cooked basis)</p>
                       <div className="macros-grid">
                         <div className="macro-item">
                           <span className="macro-label">Protein</span>

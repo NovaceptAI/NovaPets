@@ -1,3 +1,5 @@
+import { BUSINESS } from '../data/business';
+import { WHATSAPP_NUMBER, whatsappLink } from '../data/contact';
 import './Contact.css';
 
 function Contact() {
@@ -17,7 +19,7 @@ function Contact() {
           <div className="contact-content">
             <div className="contact-intro card-soft">
               <p className="text-center">
-                Whether you're looking for cat boarding, food services, rescue support,
+                Whether you're looking for a pet portrait, food, rescue support,
                 or just have questions—we'd love to hear from you.
               </p>
               <p className="text-center">
@@ -33,12 +35,15 @@ function Contact() {
                   The fastest way to reach us. Send a message, and we'll get back to you
                   with answers, availability, and next steps.
                 </p>
-                <a href="https://wa.me/919650760614" className="btn btn-primary" target="_blank" rel="noopener noreferrer">
-                  Message on WhatsApp
-                </a>
-                <p className="contact-note">+91 96507 60614</p>
+                {whatsappLink() && (
+                  <>
+                    <a href={whatsappLink()} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                      Message on WhatsApp
+                    </a>
+                    <p className="contact-note">+{WHATSAPP_NUMBER}</p>
+                  </>
+                )}
               </div>
-
               <div className="contact-method card">
                 <div className="method-icon">📧</div>
                 <h3>Email</h3>
@@ -46,22 +51,21 @@ function Contact() {
                   For detailed inquiries, adoption applications, or if you prefer email
                   over chat, drop us a message.
                 </p>
-                <a href="mailto:care@novapetcare.com" className="btn btn-secondary">
+                <a href="mailto:admin@novapets.in" className="btn btn-secondary">
                   Send an Email
                 </a>
-                <p className="contact-note">care@novapetcare.com</p>
+                <p className="contact-note">admin@novapets.in</p>
               </div>
 
               <div className="contact-method card">
                 <div className="method-icon">📍</div>
                 <h3>Location</h3>
                 <p>
-                  We operate in South Delhi. For safety and privacy, exact addresses
-                  are shared after initial contact and booking confirmation.
+                  We work from Alaknanda in South Delhi. Please message us before you visit.
                 </p>
                 <p className="location-text">
-                  <strong>Location:</strong> Lajpat Nagar 3, South Delhi<br/>
-                  <strong>Service Area:</strong> Delhi NCR
+                  <strong>Location:</strong> {BUSINESS.address}<br/>
+                  <strong>Delivery Area:</strong> Delhi
                 </p>
               </div>
             </div>
@@ -77,7 +81,7 @@ function Contact() {
             <div className="faq-item card-soft">
               <h3>What should I include in my first message?</h3>
               <p>
-                Tell us what you need (boarding, food, adoption, rescue support), your
+                Tell us what you need (a portrait, food, adoption, rescue support), your
                 timeline, and any specific questions or concerns. The more context, the
                 better we can help.
               </p>
@@ -101,11 +105,9 @@ function Contact() {
             </div>
 
             <div className="faq-item card-soft">
-              <h3>Can I visit before booking?</h3>
+              <h3>Do you offer cat boarding?</h3>
               <p>
-                For boarding services, we understand you'd want to see the space. We're happy
-                to arrange a visit after an initial conversation. This helps us understand
-                your needs and lets you feel confident about where your pet will stay.
+                Not right now. Boarding is paused, so we are not taking bookings.
               </p>
             </div>
 
@@ -116,6 +118,29 @@ function Contact() {
                 just explore options. There's no pressure to commit immediately.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="contact-social">
+        <div className="container container-narrow">
+          <h2 className="text-center mb-4">Follow Us</h2>
+          <div className="social-links-grid">
+            <a href="https://instagram.com/novapets.in" target="_blank" rel="noopener noreferrer" className="social-link-card card">
+              <span className="social-link-icon">📸</span>
+              <h3>Instagram</h3>
+              <p>Daily kitchen updates, pet stories & behind-the-scenes</p>
+            </a>
+            <a href="https://facebook.com/novapets.in" target="_blank" rel="noopener noreferrer" className="social-link-card card">
+              <span className="social-link-icon">👍</span>
+              <h3>Facebook</h3>
+              <p>Community updates, rescue stories & events</p>
+            </a>
+            <a href="https://youtube.com/@novapets" target="_blank" rel="noopener noreferrer" className="social-link-card card">
+              <span className="social-link-icon">▶️</span>
+              <h3>YouTube</h3>
+              <p>Cooking sessions, pet care tips & rescue journeys</p>
+            </a>
           </div>
         </div>
       </section>

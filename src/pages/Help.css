@@ -1,6 +1,6 @@
 .help-hero {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--soft-yellow) 100%);
-  padding: 4rem 0 3rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 .help-hero h1 {
@@ -28,7 +28,7 @@
 }
 
 .help-ways {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: white;
 }
 
@@ -89,7 +89,7 @@
 }
 
 .way-details li {
-  padding: 0.5rem 0 0.5rem 1.75rem;
+  padding: 1.5rem 0 1.5rem 1.75rem;
   position: relative;
   color: var(--charcoal-text);
   line-height: 1.6;
@@ -110,7 +110,7 @@
 }
 
 .help-philosophy {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--warm-beige);
 }
 
@@ -143,7 +143,7 @@
 }
 
 .help-cta {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 

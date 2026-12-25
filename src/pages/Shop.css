@@ -1,0 +1,32 @@
+.portraits-page .shop-top { background: var(--pastel-mustard); padding: clamp(2rem, 5vw, 3.75rem) 0; }
+.portraits-page .shop-top h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.12; max-width: 18ch; }
+.shop-top .pp-lead { max-width: 58ch; margin-bottom: 0; }
+.shop-top .pp-deadline a { text-decoration: underline; color: var(--charcoal-text); }
+.portraits-page .shop-list { background: #fff; padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+.shop-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.shop-filter button { min-height: 44px; padding: 0 1.1rem; border: 2px solid var(--charcoal-text); border-radius: 999px; background: #fff; color: var(--charcoal-text); font: 500 1rem var(--font-heading); cursor: pointer; }
+.shop-filter button[aria-pressed='true'] { background: var(--charcoal-text); color: #fff; }
+.shop-note { color: var(--muted-brown); }
+.shop-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); margin-top: 1.25rem; }
+.shop-item { display: flex; flex-direction: column; }
+.shop-item[hidden] { display: none; }
+.shop-item .product-art { background: var(--butter-yellow); border-radius: var(--radius-md); overflow: hidden; }
+.shop-item-text { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding-top: 0.8rem; }
+.portraits-page .shop-item h2 { font-size: 1.15rem; margin: 0; }
+.shop-item-text p { margin: 0 0 0.2rem; }
+.portraits-page .shop-price { font: 700 1.35rem/1.4 var(--font-heading); }
+.shop-item .pp-link { margin-top: auto; text-align: left; }
+.portraits-page .shop-steps { margin-bottom: 0; }
+.pp-buy .shop-steps li::before { background: var(--charcoal-text); color: #fff; }
+.shop-back { margin-top: 1.5rem; }
+
+/* The shop band on the portraits page */
+.portraits-page .pp-shop { background: var(--cream-white); }
+.pp-shop-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.5rem); margin: 1.5rem 0; }
+.pp-shop-row .product-art { background: var(--butter-yellow); border-radius: var(--radius-md); overflow: hidden; }
+.pp-shop-row p { margin: 0.6rem 0 0; font-weight: 500; }
+
+@media (max-width: 1000px) { .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .shop-grid, .pp-shop-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

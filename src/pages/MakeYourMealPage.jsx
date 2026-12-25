@@ -1,15 +1,31 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import MakeYourMeal from '../components/MakeYourMeal';
 import OrderCart from '../components/OrderCart';
 import OrderModal from '../components/OrderModal';
+import { loadCartWithExpiry, saveCartWithExpiry } from '../utils/cartStorage';
 import './MakeYourMealPage.css';
+
+const CART_STORAGE_KEY = 'novapets-custom-cart';
 
 function MakeYourMealPage() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    // Load cart from localStorage with expiry check
+    return loadCartWithExpiry(CART_STORAGE_KEY);
+  });
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  // Save cart to localStorage with expiry whenever it changes
+  useEffect(() => {
+    saveCartWithExpiry(CART_STORAGE_KEY, cartItems);
+  }, [cartItems]);
 
   const handleAddToCart = (data) => {
     setCartItems(prev => [...prev, data]);
+    setToastMessage(`Custom meal added to cart!`);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
   };
 
   const handleRemoveFromCart = (index) => {
@@ -61,6 +77,13 @@ function MakeYourMealPage() {
           onClose={handleCloseModal}
           onOrderComplete={handleOrderComplete}
         />
+      )}
+
+      {/* Toast Notification */}
+      {showToast && (
+        <div className="toast-notification">
+          {toastMessage}
+        </div>
       )}
     </div>
   );

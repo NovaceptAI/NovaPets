@@ -1,6 +1,6 @@
 .founder-hero {
   background: linear-gradient(135deg, var(--butter-yellow) 0%, var(--warm-beige) 100%);
-  padding: 4rem 0 3rem;
+  padding: 1.5rem 0 1.5rem;
 }
 
 .founder-hero h1 {
@@ -9,7 +9,7 @@
 }
 
 .founder-story {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 
@@ -25,14 +25,22 @@
 }
 
 .founder-image-placeholder {
-  background: linear-gradient(135deg, var(--butter-yellow), var(--soft-yellow));
+  background: transparent;
   border-radius: var(--radius-lg);
   aspect-ratio: 3/4;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.founder-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .placeholder-icon {
@@ -67,7 +75,7 @@
 }
 
 .founder-philosophy {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--warm-beige);
 }
 
@@ -105,7 +113,7 @@
 }
 
 .founder-commitment {
-  padding: 4rem 0;
+  padding: 2.5rem 0;
   background-color: var(--cream-white);
 }
 

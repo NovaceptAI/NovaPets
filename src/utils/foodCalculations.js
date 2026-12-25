@@ -1,7 +1,10 @@
 import ingredientMacros from '../data/ingredientMacros';
 import proteinTiers from '../data/proteinTiers';
 import southDelhiPincodes from '../data/southDelhiPincodes';
+import delhiPincodes from '../data/delhiPincodes';
+import { DELIVERY_PROMISE, OPENS_AT, isKitchenOpen } from '../data/delivery';
 import proteinMultipliers from '../data/proteinMultipliers';
+import { WHATSAPP_NUMBER } from '../data/contact';
 
 /**
  * Calculate total macros from selected ingredients
@@ -14,8 +17,21 @@ export const calculateMacros = (selections) => {
   let totalCarbs = 0;
   let totalFiber = 0;
 
-  // Calculate protein contribution
-  if (selections.protein?.type && selections.protein?.grams) {
+  // Calculate protein contribution - support both old (protein) and new (proteins array) structure
+  if (selections.proteins && Array.isArray(selections.proteins)) {
+    selections.proteins.forEach(protein => {
+      if (protein.type && protein.grams) {
+        const proteinData = getIngredientData(protein.type);
+        if (proteinData) {
+          totalProtein += proteinData.protein_per_g * protein.grams;
+          totalFat += proteinData.fat_per_g * protein.grams;
+          totalCarbs += proteinData.carbs_per_g * protein.grams;
+          totalFiber += proteinData.fiber_per_g * protein.grams;
+        }
+      }
+    });
+  } else if (selections.protein?.type && selections.protein?.grams) {
+    // Backwards compatibility for old structure
     const proteinData = getIngredientData(selections.protein.type);
     if (proteinData) {
       totalProtein += proteinData.protein_per_g * selections.protein.grams;
@@ -113,23 +129,46 @@ export const classifyProteinTier = (proteinGrams) => {
   };
 };
 
+const getProteinMultiplier = (proteinType) => (
+  proteinMultipliers.multipliers[proteinType]?.multiplier || 1.0
+);
+
+const getItemQuantity = (item) => {
+  const quantity = Number(item.quantity);
+  return Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+};
+
+const getLinePrice = (item) => item.price * getItemQuantity(item);
+const getLineProtein = (item) => (item.macros?.protein_g || 0) * getItemQuantity(item);
+
 /**
  * Calculate total price using variable pricing
- * Price = (protein_grams / 100) × base_rate × protein_multiplier + base_price + add-ons
- * @param {String} proteinType - Type of protein (e.g., "chicken_leg", "salmon")
- * @param {Number} proteinGrams - Grams of protein
+ * Price = protein_price + base_price + veg_price + add-ons
+ * Supports both legacy single protein and mixed-protein pricing.
+ * @param {String|Array} proteinInput - protein type string, or [{ type, grams }]
+ * @param {Number} proteinGrams - Legacy single-protein grams
  * @param {Object} toppers - { broth_ml, butter }
  * @param {Number} baseGrams - Grams of base (rice, etc.) - optional
  * @param {Number} vegGrams - Total grams of vegetables - optional
  * @returns {Number} - Total price
  */
-export const calculatePrice = (proteinType, proteinGrams, toppers = {}, baseGrams = 0, vegGrams = 0) => {
-  // Get protein multiplier
-  const multiplier = proteinMultipliers.multipliers[proteinType]?.multiplier || 1.0;
+export const calculatePrice = (proteinInput, proteinGrams = 0, toppers = {}, baseGrams = 0, vegGrams = 0) => {
   const baseRate = proteinMultipliers.base_rate;
+  let proteinPrice = 0;
 
-  // Calculate protein price: (grams / 100) × base_rate × multiplier
-  let totalPrice = (proteinGrams / 100) * baseRate * multiplier;
+  if (Array.isArray(proteinInput)) {
+    proteinPrice = proteinInput.reduce((sum, protein) => {
+      if (!protein?.type || !protein?.grams) {
+        return sum;
+      }
+      return sum + ((protein.grams / 100) * baseRate * getProteinMultiplier(protein.type));
+    }, 0);
+  } else {
+    const multiplier = getProteinMultiplier(proteinInput);
+    proteinPrice = (proteinGrams / 100) * baseRate * multiplier;
+  }
+
+  let totalPrice = proteinPrice;
 
   // Base (rice, etc.): ₹1 per 25g = ₹0.04 per gram
   if (baseGrams > 0) {
@@ -152,27 +191,22 @@ export const calculatePrice = (proteinType, proteinGrams, toppers = {}, baseGram
 };
 
 /**
- * Determine delivery window based on pincode and selected time
- * @param {String|Number} pincode - User's pincode
- * @param {String} deliveryTime - "lunch" or "dinner"
- * @returns {Object} - { isSouthDelhi: boolean, window: "11am-1pm"|"6pm-8pm"|"1pm-3pm"|"8pm-10pm" }
+ * Whether we deliver food to a pincode, and which delivery fee applies
+ * @param {String|Number} pincode
+ * @returns {Object} - { isValid: boolean, isSouthDelhi: boolean, error: string }
  */
-export const getDeliveryWindow = (pincode, deliveryTime) => {
+export const checkPincode = (pincode) => {
   const pincodeNum = parseInt(pincode);
-  const isSouthDelhi = southDelhiPincodes.includes(pincodeNum);
 
-  let window = '';
-
-  if (deliveryTime === 'lunch') {
-    window = isSouthDelhi ? '11am-1pm' : '1pm-3pm';
-  } else if (deliveryTime === 'dinner') {
-    window = isSouthDelhi ? '6pm-8pm' : '8pm-10pm';
+  if (!delhiPincodes.includes(pincodeNum)) {
+    return {
+      isValid: false,
+      isSouthDelhi: false,
+      error: 'Sorry, we currently deliver only within Delhi. Please enter a valid Delhi pincode.'
+    };
   }
 
-  return {
-    isSouthDelhi,
-    window
-  };
+  return { isValid: true, isSouthDelhi: southDelhiPincodes.includes(pincodeNum), error: '' };
 };
 
 /**
@@ -183,65 +217,140 @@ export const getDeliveryWindow = (pincode, deliveryTime) => {
 export const generateWhatsAppMessage = (orderData) => {
   const {
     cartItems,
+    name,
+    address,
     pincode,
-    deliveryTime,
-    deliveryWindow
+    deliveryArea,
+    totalPrice
   } = orderData;
 
   let message = `🐾 *NovaPets Food Order*\n\n`;
 
+  // Customer Details
+  message += `*Customer Details:*\n`;
+  message += `• Name: ${name}\n`;
+  message += `• Address: ${address}\n`;
+  message += `• Pincode: ${pincode}${deliveryArea.isSouthDelhi ? ' (South Delhi)' : ''}\n`;
+  message += `\n`;
+
+  const totalItems = cartItems.reduce((sum, item) => sum + getItemQuantity(item), 0);
+
   // Order Items
-  message += `*Your Order (${cartItems.length} ${cartItems.length === 1 ? 'item' : 'items'}):*\n\n`;
+  message += `*Your Order (${totalItems} ${totalItems === 1 ? 'item' : 'items'}):*\n\n`;
 
   cartItems.forEach((item, index) => {
-    message += `*Meal #${index + 1}* - ${item.tier.label}\n`;
+    const quantity = getItemQuantity(item);
+    const linePrice = Math.round(getLinePrice(item));
+    const lineProtein = Math.round(getLineProtein(item) * 10) / 10;
 
-    if (item.selections.protein?.type && item.selections.protein?.grams) {
-      const proteinData = getIngredientData(item.selections.protein.type);
-      message += `• ${proteinData?.label || item.selections.protein.type}: ${item.selections.protein.grams}g\n`;
+    // Check if it's a menu item or custom meal
+    if (item.menuItem) {
+      // Menu item from NovaPets Menu
+      message += `*Meal #${index + 1}* - ${item.displayName}\n`;
+      message += `• Size: ${item.displaySize}\n`;
+      if (quantity > 1) {
+        message += `• Quantity: ${quantity}\n`;
+      }
+      
+      if (item.description) {
+        message += `• ${item.description}\n`;
+      }
+      
+      if (item.toppers && (item.toppers.eggs > 0 || item.toppers.fruit)) {
+        message += `• Toppers: `;
+        if (item.toppers.eggs > 0) {
+          message += `${item.toppers.eggs}x Egg${item.toppers.eggs > 1 ? 's' : ''}`;
+        }
+        if (item.toppers.eggs > 0 && item.toppers.fruit) {
+          message += ', ';
+        }
+        if (item.toppers.fruit) {
+          message += 'Fruit';
+        }
+        message += `\n`;
+      }
+      
+      message += `Protein: ${lineProtein}g | ₹${linePrice}\n\n`;
+    } else {
+      // Custom meal
+      message += `*Meal #${index + 1}* - ${item.tier.label}\n`;
+      if (quantity > 1) {
+        message += `• Quantity: ${quantity}\n`;
+      }
+
+      if (item.selections.proteins && Array.isArray(item.selections.proteins)) {
+        item.selections.proteins.forEach((protein) => {
+          if (protein.type && protein.grams) {
+            const proteinData = getIngredientData(protein.type);
+            message += `• ${proteinData?.label || protein.type}: ${protein.grams}g\n`;
+          }
+        });
+      }
+
+      if (item.selections.protein?.type && item.selections.protein?.grams) {
+        const proteinData = getIngredientData(item.selections.protein.type);
+        message += `• ${proteinData?.label || item.selections.protein.type}: ${item.selections.protein.grams}g\n`;
+      }
+
+      if (item.selections.base?.type && item.selections.base?.grams) {
+        const baseData = getIngredientData(item.selections.base.type);
+        message += `• ${baseData?.label || item.selections.base.type}: ${item.selections.base.grams}g\n`;
+      }
+
+      if (item.selections.vegetables && item.selections.vegetables.length > 0) {
+        item.selections.vegetables.forEach(veg => {
+          const vegData = getIngredientData(veg.type);
+          message += `• ${vegData?.label || veg.type}: ${veg.grams}g\n`;
+        });
+      }
+
+      if (item.selections.toppers?.broth_ml > 0) {
+        message += `• Bone Broth: ${item.selections.toppers.broth_ml}ml\n`;
+      }
+
+      if (item.selections.toppers?.butter) {
+        message += `• Butter: Yes\n`;
+      }
+
+      message += `Protein: ${lineProtein}g | ₹${linePrice}\n\n`;
     }
-
-    if (item.selections.base?.type && item.selections.base?.grams) {
-      const baseData = getIngredientData(item.selections.base.type);
-      message += `• ${baseData?.label || item.selections.base.type}: ${item.selections.base.grams}g\n`;
-    }
-
-    if (item.selections.vegetables && item.selections.vegetables.length > 0) {
-      item.selections.vegetables.forEach(veg => {
-        const vegData = getIngredientData(veg.type);
-        message += `• ${vegData?.label || veg.type}: ${veg.grams}g\n`;
-      });
-    }
-
-    if (item.selections.toppers?.broth_ml > 0) {
-      message += `• Bone Broth: ${item.selections.toppers.broth_ml}ml\n`;
-    }
-
-    if (item.selections.toppers?.butter) {
-      message += `• Butter: Yes\n`;
-    }
-
-    message += `Protein: ${item.macros.protein_g}g | ₹${item.price}\n\n`;
   });
 
   // Order Summary
-  const totalPrice = cartItems.reduce((sum, item) => sum + item.price, 0);
-  const totalProtein = cartItems.reduce((sum, item) => sum + item.macros.protein_g, 0);
+  const computedSubtotal = Math.round(cartItems.reduce((sum, item) => sum + getLinePrice(item), 0));
+  const bowlsSubtotal = typeof totalPrice === 'number' ? totalPrice : computedSubtotal;
+  const totalProtein = cartItems.reduce((sum, item) => sum + getLineProtein(item), 0);
+  
+  // Calculate delivery fee with new logic
+  let deliveryFee = 0;
+  if (deliveryArea.isSouthDelhi) {
+    // South Delhi: FREE above ₹100, ₹60 below ₹100
+    deliveryFee = bowlsSubtotal < 100 ? 60 : 0;
+  } else {
+    // Outside South Delhi
+    if (bowlsSubtotal >= 500) {
+      deliveryFee = 0; // FREE above ₹500
+    } else if (bowlsSubtotal < 200) {
+      deliveryFee = 60; // ₹60 under ₹200
+    } else {
+      deliveryFee = 40; // ₹40 between ₹200-500
+    }
+  }
+  const finalTotal = bowlsSubtotal + deliveryFee;
 
   message += `*Order Summary:*\n`;
-  message += `• Total Items: ${cartItems.length}\n`;
+  message += `• Total Items: ${totalItems}\n`;
   message += `• Total Protein: ${Math.round(totalProtein * 10) / 10}g\n`;
-  message += `• Total Amount: ₹${totalPrice}\n`;
+  message += `• Bowls Subtotal: ₹${bowlsSubtotal}\n`;
+  message += `• Delivery Fee: ${deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}\n`;
+  message += `• *Total Payable: ₹${finalTotal}*\n`;
   message += `\n`;
 
   // Delivery
-  message += `*Delivery Details:*\n`;
-  message += `• Pincode: ${pincode}${deliveryWindow.isSouthDelhi ? ' (South Delhi)' : ''}\n`;
-  message += `• Time Slot: ${deliveryTime === 'lunch' ? 'Lunch' : 'Dinner'}\n`;
-  message += `• Window: ${deliveryWindow.window}\n`;
+  message += `*Delivery:* ${isKitchenOpen() ? DELIVERY_PROMISE : `after you open at ${OPENS_AT}`}\n`;
   message += `\n`;
 
-  message += `Please confirm this order. Thank you! 🙏`;
+  message += `Hi! I'd like to order these items. Please let me know the next steps. Thank you! 🐾`;
 
   return message;
 };
@@ -252,7 +361,10 @@ export const generateWhatsAppMessage = (orderData) => {
  * @param {String} phoneNumber - WhatsApp number (default: NovaPets)
  * @returns {String} - WhatsApp URL
  */
-export const getWhatsAppURL = (message, phoneNumber = '919650760614') => {
+export const getWhatsAppURL = (message, phoneNumber = WHATSAPP_NUMBER) => {
+  // Simple encoding that works better on mobile
   const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+  
+  // Always use api.whatsapp.com - works on both mobile and desktop
+  return `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedMessage}`;
 };

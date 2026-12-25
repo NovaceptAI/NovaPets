@@ -119,12 +119,12 @@ function Help() {
                 <h4>How you can help:</h4>
                 <ul>
                   <li>Share posts on social media</li>
-                  <li>Refer people looking for boarding or food services</li>
+                  <li>Refer people looking for a pet portrait or fresh pet food</li>
                   <li>Talk about responsible pet care in your community</li>
                   <li>Help us find forever homes for rescues</li>
                 </ul>
               </div>
-              <Link to="/rescue-stories" className="btn btn-ghost mt-2">Read Stories to Share</Link>
+              <Link to="/about#rescue-stories" className="btn btn-ghost mt-2">Read Stories to Share</Link>
             </div>
 
             <div className="way-card card">

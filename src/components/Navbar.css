@@ -9,8 +9,10 @@
 
 .nav-content {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  gap: 3rem;
+  position: relative;
 }
 
 .nav-logo {
@@ -22,10 +24,18 @@
   font-weight: 600;
   color: var(--muted-brown);
   text-decoration: none;
+  position: absolute;
+  left: 0;
+}
+
+.logo-image {
+  height: 60px;
+  width: auto;
+  object-fit: contain;
 }
 
 .logo-icon {
-  font-size: 1.75rem;
+  font-size: 1.8rem;
 }
 
 .logo-text {
@@ -46,8 +56,10 @@
   font-weight: 500;
   text-decoration: none;
   transition: var(--transition-smooth);
-  padding: 0.5rem 0;
+  padding: 0.4rem 0;
   position: relative;
+  font-size: 1.06rem;
+  white-space: nowrap;
 }
 
 .nav-links a:not(.btn)::after {
@@ -69,9 +81,10 @@
   color: var(--muted-brown);
 }
 
-.btn-small {
-  padding: 0.5rem 1.25rem;
-  font-size: 0.9rem;
+.nav-links .btn-small {
+  white-space: nowrap;
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
 }
 
 /* Hamburger Menu */
@@ -110,6 +123,14 @@
 }
 
 @media (max-width: 1024px) {
+  .nav-content {
+    justify-content: flex-end;
+  }
+
+  .logo-image {
+    height: 44px;
+  }
+
   .nav-links {
     gap: 1rem;
     font-size: 0.9rem;
@@ -117,8 +138,23 @@
 }
 
 @media (max-width: 768px) {
+  .navbar {
+    padding: 0.75rem 0;
+  }
+
+  .nav-logo {
+    position: relative;
+    left: auto;
+  }
+
+  .logo-image {
+    height: 50px;
+  }
+
   .hamburger {
     display: flex;
+    position: absolute;
+    right: 0;
   }
 
   .nav-content {
@@ -152,8 +188,8 @@
 
   .nav-links a {
     display: block;
-    padding: 0.75rem 0;
-    font-size: 1.1rem;
+    padding: 0.6rem 0;
+    font-size: 1rem;
   }
 
   .nav-links a.btn {
