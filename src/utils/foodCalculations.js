@@ -367,7 +367,7 @@ export const generateWhatsAppMessage = (orderData) => {
 
   // Delivery
   message += `*Delivery Details:*\n`;
-  message += `• Time Slot: ${deliveryTime === 'lunch' ? 'Lunch (12–3 PM)' : 'Dinner (6–9 PM)'}\n`;
+  message += `• Time Slot: ${deliveryTime === 'lunch' ? 'Lunch' : 'Dinner'}\n`;
   message += `• Expected Window: ${deliveryWindow.window}\n`;
   message += `\n`;
 

@@ -111,6 +111,12 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
     }
   };
 
+  // Delivery hours depend on the area, so they show once the pincode is known
+  const getSlotLabel = (time, label) => {
+    if (!deliveryWindow?.isValid) return label;
+    return `${label} (${getDeliveryWindow(pincode, time).window})`;
+  };
+
   const handleDeliveryTimeChange = (time) => {
     setDeliveryTime(time);
 
@@ -247,7 +253,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     {deliveryWindow.isSouthDelhi ? (
                       <span className="status-success">✓ South Delhi - 2hr delivery available</span>
                     ) : (
-                      <span className="status-info">✓ Outside South Delhi - 4hr delivery window</span>
+                      <span className="status-info">✓ We deliver to your area</span>
                     )}
                   </p>
                 )}
@@ -265,7 +271,7 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     className={`time-option ${deliveryTime === 'lunch' ? 'active' : ''} ${errors.deliveryTime ? 'input-error' : ''}`}
                   >
                     <span className="time-icon">🌞</span>
-                    <span className="time-label">Lunch (12–3 PM)</span>
+                    <span className="time-label">{getSlotLabel('lunch', 'Lunch')}</span>
                   </button>
 
                   <button
@@ -276,9 +282,14 @@ function OrderModal({ cartItems, onClose, onOrderComplete }) {
                     className={`time-option ${deliveryTime === 'dinner' ? 'active' : ''} ${errors.deliveryTime ? 'input-error' : ''}`}
                   >
                     <span className="time-icon">🌙</span>
-                    <span className="time-label">Dinner (6–9 PM)</span>
+                    <span className="time-label">{getSlotLabel('dinner', 'Dinner')}</span>
                   </button>
                 </div>
+                {!deliveryWindow && (
+                  <p className="pincode-status">
+                    <span className="status-info">Enter your pincode to see delivery times</span>
+                  </p>
+                )}
                 {errors.deliveryTime && <p className="error-message">{errors.deliveryTime}</p>}
               </div>
 
