@@ -1,8 +1,8 @@
-// All valid Delhi NCR pincodes for delivery
+// Delhi NCR pincodes for food delivery. Only the Delhi ones are in use for now (see the end of this file).
 // Extracted from delhi_pincodes_full.json
 // Includes Delhi (110xxx), Gurgaon (122xxx), Faridabad (121xxx), Noida/Greater Noida (201xxx), and other NCR areas
 
-const delhiPincodes = [
+const ncrPincodes = [
   // Delhi
   110001, 110002, 110003, 110004, 110005, 110006, 110007, 110008, 110009, 110010,
   110011, 110012, 110013, 110014, 110015, 110016, 110017, 110018, 110019, 110020,
@@ -35,5 +35,9 @@ const delhiPincodes = [
   // Ghaziabad (UP)
   245101, 245201, 245205, 245207, 245208, 245301, 245304
 ];
+
+// Delhi only for now: selling goods to another state can need GST registration.
+// To deliver across NCR again, export ncrPincodes here and make the same change in backend/app/constants/delivery.py.
+const delhiPincodes = ncrPincodes.filter((pincode) => Math.floor(pincode / 1000) === 110);
 
 export default delhiPincodes;

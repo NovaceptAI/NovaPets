@@ -33,7 +33,7 @@ const KITCHEN = [
 function describeDelivery(pincode) {
   const lunch = getDeliveryWindow(pincode, 'lunch');
   if (!lunch.isValid) {
-    return { ok: false, text: 'We don\u2019t bring food there yet. Portraits, cards and gifts go all over India.' };
+    return { ok: false, text: 'We deliver food only in Delhi for now. You can order portraits, videos and digital cards from anywhere in India.' };
   }
 
   const dinner = getDeliveryWindow(pincode, 'dinner');
@@ -123,7 +123,7 @@ function Landing() {
                 value={pincode}
                 onChange={(event) => setPincode(event.target.value.replace(/\D/g, ''))}
               />
-              <p className="np-pin-answer" role="status">{delivery ? delivery.text : 'We cook and deliver across Delhi NCR.'}</p>
+              <p className="np-pin-answer" role="status">{delivery ? delivery.text : 'We cook and deliver across Delhi.'}</p>
 
               <button type="submit" className="np-go">{name ? `See ${name}\u2019s bowls` : 'See the bowls'}</button>
             </form>

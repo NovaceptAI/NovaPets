@@ -19,7 +19,7 @@ function Shop() {
           <h1>Your pet, on something you&rsquo;ll use</h1>
           <p className="pp-lead">
             We turn your photo into an AI-made portrait and put it on clothes, cards and gifts.
-            The price includes the portrait and delivery within India.
+            The price includes the portrait and delivery. Printed items go to Delhi addresses only for now.
           </p>
           {isNewYear && (
             <p className="pp-deadline">

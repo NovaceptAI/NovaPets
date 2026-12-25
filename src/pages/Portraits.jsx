@@ -179,7 +179,7 @@ function Portraits() {
           </div>
           <div>
             <h2>Also from NovaPets</h2>
-            <p>Fresh, home-cooked bowls for dogs, delivered across Delhi NCR. Cat boarding is paused, so we&rsquo;re not taking bookings.</p>
+            <p>Fresh, home-cooked bowls for dogs, delivered across Delhi. Cat boarding is paused, so we&rsquo;re not taking bookings.</p>
             <Link to="/novapets-menu" className="pp-link">Order fresh food</Link>
           </div>
         </div>

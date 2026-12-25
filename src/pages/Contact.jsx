@@ -65,7 +65,7 @@ function Contact() {
                 </p>
                 <p className="location-text">
                   <strong>Location:</strong> Lajpat Nagar 3, South Delhi<br/>
-                  <strong>Service Area:</strong> Delhi NCR
+                  <strong>Delivery Area:</strong> Delhi
                 </p>
               </div>
             </div>
