@@ -8,6 +8,7 @@ item id, size and toppers; this module decides what that costs.
 import json
 import math
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,8 @@ BASE_GRAM_RATE = 0.04  # rice and other bases: Rs 1 per 25g
 VEG_GRAM_RATE = 0.04  # vegetables: Rs 1 per 25g
 BUTTER_PRICE = 10
 MAX_CUSTOM_PROTEINS = 4  # MakeYourMeal caps the picker at 4
+MAX_CUSTOM_VEGETABLES = 10
+INGREDIENT_NAME = re.compile(r"[a-z_]{1,40}")
 
 
 class CatalogError(RuntimeError):
@@ -124,11 +127,6 @@ def load_catalog() -> dict[str, Any]:
     }
 
 
-def get_protein_multiplier(protein_type: str) -> float:
-    """Mirror getProteinMultiplier(): unknown proteins fall back to 1.0."""
-    return load_catalog()["multipliers"].get(protein_type, 1.0)
-
-
 def price_menu_item(
     item_id: str,
     size: str,
@@ -152,6 +150,7 @@ def price_menu_item(
             f"Available: {available}."
         )
 
+    name = record["name"]
     unit_price = int(base_price)
     unit_protein = float(record["protein_g"].get(size_key, 0))
 
@@ -161,6 +160,7 @@ def price_menu_item(
             raise PriceLookupError(
                 f"'{record['name']}' cannot be upgraded with chicken in size {size_key}."
             )
+        name = f"{name} with chicken"
         unit_price += int(add_price)
         # add_chicken carries a total, not a delta, so it replaces the veg figure.
         unit_protein = float(record["add_chicken_protein_g"].get(size_key, unit_protein))
@@ -182,21 +182,20 @@ def price_menu_item(
         unit_price += catalog["fruit_price"]
 
     return {
-        "name": record["name"],
+        "name": name,
         "size": size_key,
         "unit_price": unit_price,
         "unit_protein": round(unit_protein, 1),
     }
 
 
-def price_custom_meal(selections: dict[str, Any]) -> int:
-    """Recompute a build-your-own meal's price from its ingredient selections.
+def price_custom_meal(selections: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    """Price a build-your-own meal and return it with its checked ingredients.
 
     Ported from calculatePrice() in src/utils/foodCalculations.js; the two must
     agree or the quoted price and the charged price will diverge.
     """
     catalog = load_catalog()
-    base_rate = catalog["base_rate"]
 
     proteins = selections.get("proteins")
     if not isinstance(proteins, list):
@@ -207,36 +206,73 @@ def price_custom_meal(selections: dict[str, Any]) -> int:
         )
 
     total = 0.0
+    checked_proteins = []
     for protein in proteins:
-        if not isinstance(protein, dict):
-            raise PriceLookupError("Custom meal has an invalid protein selection.")
-        protein_type = protein.get("type")
-        grams = _positive_grams(protein.get("grams"), "protein")
         # The storefront skips entries with no type or zero grams; match it so a
         # meal is never charged for something the customer was not quoted for.
-        if not protein_type or not grams:
+        checked = _read_ingredient(protein, "protein")
+        if not checked:
             continue
-        total += (grams / 100) * base_rate * get_protein_multiplier(protein_type)
+        multiplier = catalog["multipliers"].get(checked["type"])
+        if multiplier is None:
+            raise PriceLookupError(f"'{checked['type']}' is not a protein we offer.")
+        total += (checked["grams"] / 100) * catalog["base_rate"] * multiplier
+        checked_proteins.append(checked)
 
-    base = selections.get("base") or {}
-    base_grams = _positive_grams(base.get("grams"), "base")
-    if base_grams > 0:
-        total += base_grams * BASE_GRAM_RATE
+    base = _read_ingredient(selections.get("base"), "base")
+    if base:
+        total += base["grams"] * BASE_GRAM_RATE
 
     vegetables = selections.get("vegetables") or []
-    if not isinstance(vegetables, list):
+    if not isinstance(vegetables, list) or len(vegetables) > MAX_CUSTOM_VEGETABLES:
         raise PriceLookupError("Custom meal has invalid vegetable selections.")
-    veg_grams = sum(
-        _positive_grams((veg or {}).get("grams"), "vegetable") for veg in vegetables
-    )
+    checked_vegetables = [
+        checked for checked in (_read_ingredient(veg, "vegetable") for veg in vegetables) if checked
+    ]
+    veg_grams = sum(veg["grams"] for veg in checked_vegetables)
     if veg_grams > 0:
         total += veg_grams * VEG_GRAM_RATE
 
     toppers = selections.get("toppers") or {}
-    if toppers.get("butter") is True:
+    if not isinstance(toppers, dict):
+        raise PriceLookupError("Custom meal has invalid toppers.")
+    butter = toppers.get("butter") is True
+    if butter:
         total += BUTTER_PRICE
 
-    return js_round(total)
+    price = js_round(total)
+    if price <= 0:
+        raise PriceLookupError("Custom meal has no ingredients.")
+
+    return price, {
+        "proteins": checked_proteins,
+        "base": base,
+        "vegetables": checked_vegetables,
+        "toppers": {
+            "broth_ml": _positive_grams(toppers.get("broth_ml"), "broth"),
+            "butter": butter,
+        },
+    }
+
+
+def _read_ingredient(raw: Any, label: str) -> dict[str, Any] | None:
+    """One {type, grams} selection, or None if it is blank."""
+    if not raw:
+        return None
+    if not isinstance(raw, dict):
+        raise PriceLookupError(f"Custom meal has an invalid {label} selection.")
+    grams = _positive_grams(raw.get("grams"), label)
+    kind = raw.get("type")
+    if not grams:
+        return None
+    if not kind:
+        # The storefront charges for base and vegetable weight, never for a nameless protein
+        if label == "protein":
+            return None
+        raise PriceLookupError(f"Custom meal has a {label} with no name.")
+    if not isinstance(kind, str) or not INGREDIENT_NAME.fullmatch(kind):
+        raise PriceLookupError(f"Custom meal has an invalid {label} selection.")
+    return {"type": kind, "grams": grams}
 
 
 def _positive_grams(raw_grams: Any, label: str) -> float:
@@ -246,6 +282,8 @@ def _positive_grams(raw_grams: Any, label: str) -> float:
         grams = float(raw_grams)
     except (TypeError, ValueError):
         raise PriceLookupError(f"Custom meal has an invalid {label} weight.") from None
+    if not math.isfinite(grams):
+        raise PriceLookupError(f"Custom meal has an invalid {label} weight.")
     if grams < 0:
         raise PriceLookupError(f"Custom meal has a negative {label} weight.")
     if grams > 5000:

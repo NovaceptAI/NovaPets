@@ -1,7 +1,9 @@
-from dataclasses import dataclass
+import math
+import re
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from ..constants.delivery import DELHI_PINCODES, DELIVERY_WINDOW_BY_SLOT, SOUTH_DELHI_PINCODES
+from ..constants.delivery import CLOSE_HOUR, DELHI_PINCODES, OPEN_HOUR, SOUTH_DELHI_PINCODES
 from .catalog import PriceLookupError, price_custom_meal, price_menu_item
 
 
@@ -9,22 +11,21 @@ class OrderValidationError(ValueError):
     pass
 
 
+class OrderChangedError(ValueError):
+    """The price is no longer what the customer was shown."""
+
+
+DELHI_TIME = timezone(timedelta(hours=5, minutes=30))
+
+
 MAX_ITEM_QUANTITY = 50
 MAX_CART_ITEMS = 50
-
-
-@dataclass(frozen=True)
-class DeliveryWindowResult:
-    is_valid: bool
-    is_south_delhi: bool
-    window: str
-    error: str = ""
 
 
 def normalize_quantity(raw_quantity: Any) -> int:
     try:
         quantity = int(raw_quantity)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 1
     if quantity < 1:
         return 1
@@ -40,13 +41,15 @@ def normalize_protein(raw_protein: Any) -> float:
         protein = float(raw_protein or 0)
     except (TypeError, ValueError):
         return 0.0
-    return round(max(0.0, protein), 1)
+    if not math.isfinite(protein):
+        return 0.0
+    return round(min(max(0.0, protein), 5000.0), 1)
 
 
 def _read_egg_count(raw_eggs: Any) -> int:
     try:
         eggs = int(raw_eggs or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise OrderValidationError("Egg topper count is invalid.") from None
     return max(0, eggs)
 
@@ -81,13 +84,18 @@ def normalize_cart_item(item: dict[str, Any], index: int) -> dict[str, Any]:
             raise OrderValidationError(f"{position} is missing its menu item id.")
 
         toppers = item.get("toppers") or {}
+        if not isinstance(toppers, dict):
+            raise OrderValidationError(f"{position} has invalid toppers.")
+        egg_count = _read_egg_count(toppers.get("eggs"))
+        fruit_selected = bool(toppers.get("fruit"))
+        with_chicken = bool(item.get("withChicken"))
         try:
             priced = price_menu_item(
                 item_id=item_id,
                 size=_read_size(item),
-                egg_count=_read_egg_count(toppers.get("eggs")),
-                fruit_selected=bool(toppers.get("fruit")),
-                with_chicken=bool(item.get("withChicken")),
+                egg_count=egg_count,
+                fruit_selected=fruit_selected,
+                with_chicken=with_chicken,
             )
         except PriceLookupError as error:
             raise OrderValidationError(f"{position}: {error}") from error
@@ -96,6 +104,12 @@ def normalize_cart_item(item: dict[str, Any], index: int) -> dict[str, Any]:
         size = priced["size"]
         unit_price = priced["unit_price"]
         unit_protein = priced["unit_protein"]
+        details = {
+            "itemId": item_id,
+            "size": size,
+            "toppers": {"eggs": egg_count, "fruit": fruit_selected},
+            "withChicken": with_chicken,
+        }
     else:
         item_type = "custom_meal"
         selections = item.get("selections")
@@ -103,15 +117,17 @@ def normalize_cart_item(item: dict[str, Any], index: int) -> dict[str, Any]:
             raise OrderValidationError(f"{position} is missing its custom meal selections.")
 
         try:
-            unit_price = price_custom_meal(selections)
+            unit_price, details = price_custom_meal(selections)
         except PriceLookupError as error:
             raise OrderValidationError(f"{position}: {error}") from error
 
-        display_name = str(item.get("displayName") or item.get("name") or "").strip() or "Custom Meal"
-        size = _read_size(item)
+        display_name = "Custom meal"
+        size = ""
         # Custom-meal macros are still computed by the storefront; only the
         # price is authoritative here.
-        macros = item.get("macros") or {}
+        macros = item.get("macros")
+        if not isinstance(macros, dict):
+            macros = {}
         unit_protein = normalize_protein(macros.get("protein_g", macros.get("protein", 0)))
 
     return {
@@ -124,7 +140,7 @@ def normalize_cart_item(item: dict[str, Any], index: int) -> dict[str, Any]:
         "size": size,
         "unit_protein": unit_protein,
         "line_protein": round(unit_protein * quantity, 1),
-        "payload": item,
+        "details": details,
     }
 
 
@@ -137,47 +153,25 @@ def normalize_cart_items(cart_items: list[dict[str, Any]]) -> list[dict[str, Any
     return [normalize_cart_item(item, index) for index, item in enumerate(cart_items)]
 
 
-def get_delivery_window(pincode: str | int, delivery_time: str) -> DeliveryWindowResult:
-    try:
-        pincode_num = int(str(pincode))
-    except (TypeError, ValueError):
-        return DeliveryWindowResult(
-            is_valid=False,
-            is_south_delhi=False,
-            window="",
-            error="Please enter a valid 6-digit pincode.",
+def is_south_delhi(pincode: Any) -> bool:
+    """Which delivery fee applies. Refuses pincodes we don't deliver to."""
+    text = str(pincode)
+    if not re.fullmatch(r"[0-9]{6}", text):
+        raise OrderValidationError("Please enter a valid 6-digit pincode.")
+    if int(text) not in DELHI_PINCODES:
+        raise OrderValidationError(
+            "Sorry, we currently deliver only within Delhi. Please enter a valid Delhi pincode."
         )
-
-    if pincode_num not in DELHI_PINCODES:
-        return DeliveryWindowResult(
-            is_valid=False,
-            is_south_delhi=False,
-            window="",
-            error="Sorry, we currently deliver only within Delhi. Please enter a valid Delhi pincode.",
-        )
-
-    if delivery_time not in DELIVERY_WINDOW_BY_SLOT:
-        return DeliveryWindowResult(
-            is_valid=False,
-            is_south_delhi=False,
-            window="",
-            error="Please select a valid delivery slot.",
-        )
-
-    is_south_delhi = pincode_num in SOUTH_DELHI_PINCODES
-
-    return DeliveryWindowResult(
-        is_valid=True,
-        is_south_delhi=is_south_delhi,
-        window=DELIVERY_WINDOW_BY_SLOT[delivery_time][is_south_delhi],
-    )
+    return int(text) in SOUTH_DELHI_PINCODES
 
 
-def calculate_delivery_fee(subtotal: int, delivery_window: DeliveryWindowResult) -> int:
-    if not delivery_window.is_valid:
-        raise OrderValidationError(delivery_window.error or "Delivery window is invalid.")
+def is_open(now: datetime | None = None) -> bool:
+    now = (now or datetime.now(DELHI_TIME)).astimezone(DELHI_TIME)
+    return OPEN_HOUR <= now.hour < CLOSE_HOUR
 
-    if delivery_window.is_south_delhi:
+
+def calculate_delivery_fee(subtotal: int, south_delhi: bool) -> int:
+    if south_delhi:
         return 0 if subtotal >= 100 else 60
 
     if subtotal >= 500:
@@ -187,32 +181,22 @@ def calculate_delivery_fee(subtotal: int, delivery_window: DeliveryWindowResult)
     return 40
 
 
-def summarize_cart(cart_items: list[dict[str, Any]], pincode: str | int, delivery_time: str) -> dict[str, Any]:
-    normalized_items = normalize_cart_items(cart_items)
-    delivery_window = get_delivery_window(pincode, delivery_time)
-    if not delivery_window.is_valid:
-        raise OrderValidationError(delivery_window.error)
+def summarize_cart(cart_items: Any, pincode: Any) -> dict[str, Any]:
+    items = normalize_cart_items(cart_items)
+    south_delhi = is_south_delhi(pincode)
 
-    subtotal = sum(item["line_total"] for item in normalized_items)
-    delivery_fee = calculate_delivery_fee(subtotal, delivery_window)
-    total_amount = subtotal + delivery_fee
-    total_items = sum(item["quantity"] for item in normalized_items)
-    total_protein = round(sum(item["line_protein"] for item in normalized_items), 1)
+    subtotal = sum(item["line_total"] for item in items)
+    delivery_fee = calculate_delivery_fee(subtotal, south_delhi)
 
     return {
-        "items": normalized_items,
+        "items": items,
         "summary": {
             "subtotal": subtotal,
             "food_total": subtotal,
             "delivery_fee": delivery_fee,
-            "total_amount": total_amount,
-            "total_items": total_items,
-            "total_protein": total_protein,
+            "total_amount": subtotal + delivery_fee,
+            "total_items": sum(item["quantity"] for item in items),
+            "total_protein": round(sum(item["line_protein"] for item in items), 1),
         },
-        "delivery": {
-            "pincode": str(pincode),
-            "delivery_time": delivery_time,
-            "window": delivery_window.window,
-            "is_south_delhi": delivery_window.is_south_delhi,
-        },
+        "delivery": {"pincode": str(pincode), "is_south_delhi": south_delhi},
     }

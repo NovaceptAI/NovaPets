@@ -40,7 +40,7 @@ function MakeYourMeal({ onOrderClick }) {
       ...prev, 
       proteins: [...prev.proteins, { 
         type, 
-        grams: isEgg ? 0 : 200,
+        grams: isEgg ? 100 : 200, // 2 eggs, about 50g each
         count: isEgg ? 2 : undefined // 2 eggs as default
       }] 
     }));

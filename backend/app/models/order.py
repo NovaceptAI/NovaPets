@@ -9,12 +9,15 @@ class OrderStatus:
     PAYMENT_PENDING = "payment_pending"
     PAID = "paid"
     PAYMENT_FAILED = "payment_failed"
+    REFUNDED = "refunded"
 
 
 class PaymentStatus:
     PENDING = "pending"
     PAID = "paid"
     FAILED = "failed"
+    PARTLY_REFUNDED = "partly_refunded"
+    REFUNDED = "refunded"
 
 
 class Order(db.Model):

@@ -28,13 +28,8 @@ SOUTH_DELHI_PINCODES = {
     110037, 110044, 110047, 110048, 110049, 110057, 110062, 110065, 110070, 110076,
 }
 
-DELIVERY_WINDOW_BY_SLOT = {
-    "lunch": {
-        True: "11am-1pm",
-        False: "1pm-3pm",
-    },
-    "dinner": {
-        True: "6pm-8pm",
-        False: "8pm-10pm",
-    },
-}
+# Orders are taken between these hours, Delhi time, and arrive within DELIVERY_HOURS.
+# The site has the same numbers in src/data/delivery.js
+OPEN_HOUR = 8
+CLOSE_HOUR = 20
+DELIVERY_HOURS = 2

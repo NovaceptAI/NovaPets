@@ -10,4 +10,4 @@ export const BUSINESS = {
 };
 
 // Change this whenever the wording of a policy changes.
-export const POLICIES_UPDATED = '25 December 2026';
+export const POLICIES_UPDATED = '26 December 2026';

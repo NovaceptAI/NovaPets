@@ -2,6 +2,7 @@ import ingredientMacros from '../data/ingredientMacros';
 import proteinTiers from '../data/proteinTiers';
 import southDelhiPincodes from '../data/southDelhiPincodes';
 import delhiPincodes from '../data/delhiPincodes';
+import { DELIVERY_PROMISE, OPENS_AT, isKitchenOpen } from '../data/delivery';
 import proteinMultipliers from '../data/proteinMultipliers';
 import { WHATSAPP_NUMBER } from '../data/contact';
 
@@ -190,41 +191,22 @@ export const calculatePrice = (proteinInput, proteinGrams = 0, toppers = {}, bas
 };
 
 /**
- * Determine delivery window based on pincode and selected time
- * @param {String|Number} pincode - User's pincode
- * @param {String} deliveryTime - "lunch" or "dinner"
- * @returns {Object} - { isValid: boolean, isSouthDelhi: boolean, window: string, error: string }
+ * Whether we deliver food to a pincode, and which delivery fee applies
+ * @param {String|Number} pincode
+ * @returns {Object} - { isValid: boolean, isSouthDelhi: boolean, error: string }
  */
-export const getDeliveryWindow = (pincode, deliveryTime) => {
+export const checkPincode = (pincode) => {
   const pincodeNum = parseInt(pincode);
-  
-  // Check if pincode is in Delhi
-  const isValidDelhi = delhiPincodes.includes(pincodeNum);
-  
-  if (!isValidDelhi) {
+
+  if (!delhiPincodes.includes(pincodeNum)) {
     return {
       isValid: false,
       isSouthDelhi: false,
-      window: '',
       error: 'Sorry, we currently deliver only within Delhi. Please enter a valid Delhi pincode.'
     };
   }
-  
-  const isSouthDelhi = southDelhiPincodes.includes(pincodeNum);
 
-  let window = '';
-
-  if (deliveryTime === 'lunch') {
-    window = isSouthDelhi ? '11am-1pm' : '1pm-3pm';
-  } else if (deliveryTime === 'dinner') {
-    window = isSouthDelhi ? '6pm-8pm' : '8pm-10pm';
-  }
-
-  return {
-    isValid: true,
-    isSouthDelhi,
-    window
-  };
+  return { isValid: true, isSouthDelhi: southDelhiPincodes.includes(pincodeNum), error: '' };
 };
 
 /**
@@ -238,8 +220,7 @@ export const generateWhatsAppMessage = (orderData) => {
     name,
     address,
     pincode,
-    deliveryTime,
-    deliveryWindow,
+    deliveryArea,
     totalPrice
   } = orderData;
 
@@ -249,7 +230,7 @@ export const generateWhatsAppMessage = (orderData) => {
   message += `*Customer Details:*\n`;
   message += `• Name: ${name}\n`;
   message += `• Address: ${address}\n`;
-  message += `• Pincode: ${pincode}${deliveryWindow.isSouthDelhi ? ' (South Delhi)' : ''}\n`;
+  message += `• Pincode: ${pincode}${deliveryArea.isSouthDelhi ? ' (South Delhi)' : ''}\n`;
   message += `\n`;
 
   const totalItems = cartItems.reduce((sum, item) => sum + getItemQuantity(item), 0);
@@ -342,7 +323,7 @@ export const generateWhatsAppMessage = (orderData) => {
   
   // Calculate delivery fee with new logic
   let deliveryFee = 0;
-  if (deliveryWindow.isSouthDelhi) {
+  if (deliveryArea.isSouthDelhi) {
     // South Delhi: FREE above ₹100, ₹60 below ₹100
     deliveryFee = bowlsSubtotal < 100 ? 60 : 0;
   } else {
@@ -366,9 +347,7 @@ export const generateWhatsAppMessage = (orderData) => {
   message += `\n`;
 
   // Delivery
-  message += `*Delivery Details:*\n`;
-  message += `• Time Slot: ${deliveryTime === 'lunch' ? 'Lunch' : 'Dinner'}\n`;
-  message += `• Expected Window: ${deliveryWindow.window}\n`;
+  message += `*Delivery:* ${isKitchenOpen() ? DELIVERY_PROMISE : `after you open at ${OPENS_AT}`}\n`;
   message += `\n`;
 
   message += `Hi! I'd like to order these items. Please let me know the next steps. Thank you! 🐾`;

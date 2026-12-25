@@ -44,7 +44,7 @@ const SECTIONS = [
           <li>WhatsApp, which carries our messages with you</li>
           <li>the AI picture tool, if you order a portrait or a printed item</li>
           <li>the companies that print and deliver your order</li>
-          <li>Razorpay and the banks, if you pay online</li>
+          <li>Razorpay and the banks, if you pay online. Razorpay also gets your order and delivery details, so we can match each payment to its order</li>
           <li>Google, which counts visits to the site and supplies its lettering</li>
           <li>the authorities, if the law requires it</li>
         </ul>

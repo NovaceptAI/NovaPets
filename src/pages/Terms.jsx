@@ -2,13 +2,7 @@ import { Link } from 'react-router-dom';
 import PolicyPage from '../components/PolicyPage';
 import { DELIVERY } from '../data/shop';
 import { TURNAROUND } from '../data/portraits';
-import { getDeliveryWindow } from '../utils/foodCalculations';
-
-// One pincode from each food delivery area, so this page always shows the order form's times
-const AREAS = [
-  { name: 'South Delhi', pincode: 110024, fee: 'Free from \u20b9100, otherwise \u20b960' },
-  { name: 'Rest of Delhi', pincode: 110001, fee: 'Free from \u20b9500, \u20b940 from \u20b9200, otherwise \u20b960' }
-];
+import { DELIVERY_PROMISE, OPENING_HOURS } from '../data/delivery';
 
 const SECTIONS = [
   {
@@ -43,21 +37,17 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          <strong>Fresh food</strong> goes to the Delhi pincodes our order form accepts. The time depends on your area:
+          <strong>Fresh food</strong> goes to the Delhi pincodes our order form accepts. We take orders
+          from {OPENING_HOURS} and deliver {DELIVERY_PROMISE}. If you pay online, the two hours start when you pay.
+          On WhatsApp, they start when we confirm your order.
         </p>
         <table className="policy-table">
           <thead>
-            <tr><th scope="col">Area</th><th scope="col">Lunch</th><th scope="col">Dinner</th><th scope="col">Fee</th></tr>
+            <tr><th scope="col">Area</th><th scope="col">Delivery fee</th></tr>
           </thead>
           <tbody>
-            {AREAS.map((area) => (
-              <tr key={area.name}>
-                <td>{area.name}</td>
-                <td>{getDeliveryWindow(area.pincode, 'lunch').window}</td>
-                <td>{getDeliveryWindow(area.pincode, 'dinner').window}</td>
-                <td>{area.fee}</td>
-              </tr>
-            ))}
+            <tr><td>South Delhi</td><td>Free from ₹100, otherwise ₹60</td></tr>
+            <tr><td>Rest of Delhi</td><td>Free from ₹500, ₹40 from ₹200, otherwise ₹60</td></tr>
           </tbody>
         </table>
         <p>

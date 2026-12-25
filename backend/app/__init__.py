@@ -1,6 +1,7 @@
 from flask import Flask
 
 from .config import Config
+from .errors import register_error_handlers
 from .extensions import db, migrate
 from .models import Address, Customer, Order, OrderItem, Payment
 from .routes.health import health_bp
@@ -15,6 +16,8 @@ def create_app(config_object=Config):
 
     db.init_app(app)
     migrate.init_app(app, db)
+
+    register_error_handlers(app)
 
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(orders_bp, url_prefix="/api")

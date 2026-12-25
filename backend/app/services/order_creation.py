@@ -1,178 +1,134 @@
-from datetime import datetime
+import re
+from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Any
 
+from flask import current_app
+from sqlalchemy.exc import IntegrityError
+
+from ..constants.delivery import DELIVERY_HOURS
 from ..extensions import db
 from ..models import Address, Customer, Order, OrderItem, Payment
 from ..models.order import OrderStatus, PaymentStatus
-from .order_rules import OrderValidationError, summarize_cart
-from .razorpay_client import PaymentConfigurationError, create_razorpay_order
+from .order_rules import (
+    DELHI_TIME,
+    OrderChangedError,
+    OrderValidationError,
+    is_open,
+    summarize_cart,
+)
+from .razorpay_client import (
+    PaymentConfigurationError,
+    PaymentGatewayError,
+    create_razorpay_order,
+    is_configured,
+    is_test_mode,
+)
 
 
-def _normalize_name(name: str) -> str:
-    normalized = (name or "").strip()
-    if not normalized:
-        raise OrderValidationError("Please enter your name.")
-    return normalized
+# Several sites share one Razorpay account. This says which one a payment is for.
+SITE = "novapets.in"
 
 
-def _normalize_phone(phone: str) -> str:
-    digits_only = "".join(char for char in str(phone or "") if char.isdigit())
-    if len(digits_only) != 10:
-        raise OrderValidationError("Please enter a valid 10-digit phone number.")
-    return digits_only
+def _read_text(raw: Any, max_length: int, missing: str) -> str:
+    """Trimmed text without control characters, which Postgres can refuse."""
+    text = raw if isinstance(raw, str) else ""
+    text = re.sub(r"[\x00-\x09\x0b-\x1f\x7f]", " ", text).strip()
+    if not text:
+        raise OrderValidationError(missing)
+    if len(text) > max_length:
+        raise OrderValidationError(f"Please keep each answer under {max_length} characters.")
+    return text
 
 
-def _normalize_address(address: str) -> str:
-    normalized = (address or "").strip()
-    if not normalized:
-        raise OrderValidationError("Please enter your delivery address.")
-    return normalized
+def _read_phone(raw: Any) -> str:
+    digits = re.sub(r"\D", "", str(raw or ""))
+    if len(digits) == 12 and digits.startswith("91"):
+        digits = digits[2:]
+    elif len(digits) == 11 and digits.startswith("0"):
+        digits = digits[1:]
+    if not re.fullmatch(r"[6-9][0-9]{9}", digits):
+        raise OrderValidationError("Please enter a valid 10-digit mobile number.")
+    return digits
 
 
-def _normalize_pincode(pincode: str) -> str:
-    digits_only = "".join(char for char in str(pincode or "") if char.isdigit())
-    if len(digits_only) != 6:
+def _read_pincode(raw: Any) -> str:
+    pincode = str(raw or "").strip()
+    if not re.fullmatch(r"[0-9]{6}", pincode):
         raise OrderValidationError("Please enter a valid 6-digit pincode.")
-    return digits_only
+    return pincode
 
 
 def _get_or_create_customer(name: str, phone: str) -> Customer:
+    """Find the customer by phone. An existing customer keeps the name already on file.
+
+    Anyone can type any phone number, so an order must not rename somebody
+    else. The name for this order is kept on its address.
+    """
     customer = Customer.query.filter_by(phone=phone).first()
     if customer:
-        customer.name = name
-        customer.updated_at = datetime.utcnow()
         return customer
 
-    customer = Customer(name=name, phone=phone)
-    db.session.add(customer)
-    db.session.flush()
-    return customer
+    try:
+        with db.session.begin_nested():
+            customer = Customer(name=name, phone=phone)
+            db.session.add(customer)
+        return customer
+    except IntegrityError:
+        # Two orders from a new phone number at the same moment
+        return Customer.query.filter_by(phone=phone).one()
 
 
-def _create_address(customer: Customer, address_text: str, pincode: str) -> Address:
-    address = Address(
-        customer_id=customer.id,
-        address_text=address_text,
-        pincode=pincode,
+def describe_deadline(paid_at: datetime) -> str:
+    """For example "Sat 26 Dec 2026, by 3:45 PM"."""
+    due = paid_at.astimezone(DELHI_TIME) + timedelta(hours=DELIVERY_HOURS)
+    return f"{due:%a} {due.day} {due:%b %Y}, by {due.hour % 12 or 12}:{due:%M %p}"
+
+
+def _describe_items(items: list[dict]) -> str:
+    return ", ".join(
+        f"{item['quantity']} x {item['display_name']}{' ' + item['size'] if item['size'] else ''}"
+        for item in items
     )
-    db.session.add(address)
-    db.session.flush()
-    return address
-
-
-def create_draft_order(payload: dict) -> dict:
-    customer_payload = payload.get("customer") or {}
-    name = _normalize_name(customer_payload.get("name", ""))
-    phone = _normalize_phone(customer_payload.get("phone", ""))
-    address_text = _normalize_address(customer_payload.get("address", ""))
-    pincode = _normalize_pincode(customer_payload.get("pincode", ""))
-    delivery_time = payload.get("deliveryTime", "")
-
-    summary_result = summarize_cart(
-        cart_items=payload.get("cartItems", []),
-        pincode=pincode,
-        delivery_time=delivery_time,
-    )
-
-    customer = _get_or_create_customer(name=name, phone=phone)
-    address = _create_address(customer=customer, address_text=address_text, pincode=pincode)
-
-    summary = summary_result["summary"]
-    delivery = summary_result["delivery"]
-
-    order = Order(
-        customer_id=customer.id,
-        address_id=address.id,
-        status=OrderStatus.PAYMENT_PENDING,
-        payment_status=PaymentStatus.PENDING,
-        subtotal=summary["subtotal"],
-        promo_discount=0,
-        delivery_fee=summary["delivery_fee"],
-        total_amount=summary["total_amount"],
-        total_items=summary["total_items"],
-        total_protein=Decimal(str(summary["total_protein"])),
-        delivery_slot=delivery["delivery_time"],
-        delivery_window=delivery["window"],
-        source="web",
-    )
-    db.session.add(order)
-    db.session.flush()
-
-    for item in summary_result["items"]:
-        order_item = OrderItem(
-            order_id=order.id,
-            item_type=item["item_type"],
-            item_name=item["display_name"],
-            quantity=item["quantity"],
-            unit_price=item["unit_price"],
-            line_total=item["line_total"],
-            item_payload_json=item["payload"],
-        )
-        db.session.add(order_item)
-
-    db.session.commit()
-
-    return {
-        "order": {
-            "id": order.id,
-            "public_order_id": order.public_order_id,
-            "status": order.status,
-            "payment_status": order.payment_status,
-            "delivery_slot": order.delivery_slot,
-            "delivery_window": order.delivery_window,
-        },
-        "customer": {
-            "id": customer.id,
-            "name": customer.name,
-            "phone": customer.phone,
-        },
-        "address": {
-            "id": address.id,
-            "address_text": address.address_text,
-            "pincode": address.pincode,
-        },
-        "summary": summary,
-        "delivery": delivery,
-    }
 
 
 def create_payment_order(payload: dict) -> dict:
-    customer_payload = payload.get("customer") or {}
-    name = _normalize_name(customer_payload.get("name", ""))
-    phone = _normalize_phone(customer_payload.get("phone", ""))
-    address_text = _normalize_address(customer_payload.get("address", ""))
-    pincode = _normalize_pincode(customer_payload.get("pincode", ""))
-    delivery_time = payload.get("deliveryTime", "")
+    """Save the order, then ask Razorpay for somewhere to pay it.
 
-    summary_result = summarize_cart(
-        cart_items=payload.get("cartItems", []),
-        pincode=pincode,
-        delivery_time=delivery_time,
-    )
+    Saving first means every payment has an order here to belong to.
+    """
+    if not is_configured():
+        raise PaymentConfigurationError("Online payment is not available right now.")
+    test_mode = is_test_mode()
+    if test_mode and payload.get("testMode") is not True:
+        # Test keys take no money, so a real customer must never get this far
+        raise PaymentConfigurationError("Online payment is not available right now.")
 
-    try:
-        razorpay_order = create_razorpay_order(
-            amount=summary_result["summary"]["total_amount"],
-            receipt=f"novapets-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            notes={
-                "customer_name": name,
-                "customer_phone": phone,
-                "delivery_time": delivery_time,
-                "pincode": pincode,
-            },
+    details = payload.get("customer")
+    if not isinstance(details, dict):
+        details = {}
+    name = _read_text(details.get("name"), 100, "Please enter your name.")
+    phone = _read_phone(details.get("phone"))
+    address_text = _read_text(details.get("address"), 500, "Please enter your delivery address.")
+    pincode = _read_pincode(details.get("pincode"))
+
+    # The kitchen has to be open, except when trying out test payments
+    if not test_mode and not is_open():
+        raise OrderValidationError("We take orders from 8 AM to 8 PM. Please come back when we open.")
+
+    cart = summarize_cart(cart_items=payload.get("cartItems"), pincode=pincode)
+    summary = cart["summary"]
+    if payload.get("expectedTotal") != summary["total_amount"]:
+        # Never charge a different amount than the form showed
+        raise OrderChangedError(
+            f"A price has changed and this order now comes to \u20b9{summary['total_amount']}. "
+            "Please remove the items from your cart and add them again."
         )
-    except PaymentConfigurationError:
-        raise
 
     customer = _get_or_create_customer(name=name, phone=phone)
-    address = _create_address(customer=customer, address_text=address_text, pincode=pincode)
-
-    summary = summary_result["summary"]
-    delivery = summary_result["delivery"]
-
     order = Order(
-        customer_id=customer.id,
-        address_id=address.id,
+        customer=customer,
+        address=Address(customer=customer, address_text=address_text, pincode=pincode, label=name),
         status=OrderStatus.PAYMENT_PENDING,
         payment_status=PaymentStatus.PENDING,
         subtotal=summary["subtotal"],
@@ -181,59 +137,63 @@ def create_payment_order(payload: dict) -> dict:
         total_amount=summary["total_amount"],
         total_items=summary["total_items"],
         total_protein=Decimal(str(summary["total_protein"])),
-        delivery_slot=delivery["delivery_time"],
-        delivery_window=delivery["window"],
-        source="web",
+        delivery_slot="on_demand",
+        # Becomes a clock time once the order is paid
+        delivery_window=f"Within {DELIVERY_HOURS} hours of payment",
+        source="web-test" if test_mode else "web",
+        items=[
+            OrderItem(
+                item_type=item["item_type"],
+                item_name=item["display_name"],
+                quantity=item["quantity"],
+                unit_price=item["unit_price"],
+                line_total=item["line_total"],
+                item_payload_json=item["details"],
+            )
+            for item in cart["items"]
+        ],
     )
     db.session.add(order)
-    db.session.flush()
+    db.session.commit()
 
-    for item in summary_result["items"]:
-        order_item = OrderItem(
-            order_id=order.id,
-            item_type=item["item_type"],
-            item_name=item["display_name"],
-            quantity=item["quantity"],
-            unit_price=item["unit_price"],
-            line_total=item["line_total"],
-            item_payload_json=item["payload"],
+    try:
+        razorpay_order = create_razorpay_order(
+            amount=order.total_amount,
+            receipt=order.public_order_id,
+            # Shown beside the payment in the Razorpay dashboard
+            notes={
+                "site": SITE,
+                "order": order.public_order_id,
+                "name": name,
+                "phone": phone,
+                "address": f"{address_text}, {pincode}",
+                "delivery": order.delivery_window,
+                "items": _describe_items(cart["items"]),
+            },
         )
-        db.session.add(order_item)
+    except PaymentGatewayError:
+        order.status = OrderStatus.PAYMENT_FAILED
+        order.payment_status = PaymentStatus.FAILED
+        db.session.commit()
+        raise
 
-    payment = Payment(
-        order_id=order.id,
-        razorpay_order_id=razorpay_order["id"],
-        amount=summary["total_amount"],
-        status=PaymentStatus.PENDING,
+    db.session.add(
+        Payment(
+            order=order,
+            razorpay_order_id=razorpay_order["id"],
+            amount=order.total_amount,
+            status=PaymentStatus.PENDING,
+        )
     )
-    db.session.add(payment)
     db.session.commit()
 
     return {
         "order": {
-            "id": order.id,
             "public_order_id": order.public_order_id,
-            "status": order.status,
-            "payment_status": order.payment_status,
-            "delivery_slot": order.delivery_slot,
-            "delivery_window": order.delivery_window,
+            "total_amount": order.total_amount,
         },
-        "customer": {
-            "id": customer.id,
-            "name": customer.name,
-            "phone": customer.phone,
-        },
-        "address": {
-            "id": address.id,
-            "address_text": address.address_text,
-            "pincode": address.pincode,
-        },
-        "summary": summary,
-        "delivery": delivery,
         "payment": {
-            "id": payment.id,
-            "provider": "razorpay",
-            "key_id": razorpay_order["key_id"],
+            "key_id": current_app.config["RAZORPAY_KEY_ID"],
             "razorpay_order_id": razorpay_order["id"],
             "amount": razorpay_order["amount"],
             "currency": razorpay_order["currency"],

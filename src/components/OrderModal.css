@@ -123,6 +123,73 @@
   min-height: 80px;
 }
 
+/* The bowl form's stylesheet lays its own .modal-header out in columns */
+.order-modal .modal-header {
+  display: block;
+}
+
+/* Online payment. The buttons sit below the total, not over the form */
+.modal-footer.payment-footer {
+  position: static;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.payment-footer .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.payment-note {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.payment-note a {
+  text-decoration: underline;
+}
+
+.payment-test-note {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--soft-yellow);
+  font-weight: 600;
+  text-align: center;
+}
+
+.payment-result {
+  margin-bottom: 1rem;
+}
+
+.payment-result .summary-row {
+  gap: 1rem;
+}
+
+.payment-result .summary-row span:first-child {
+  white-space: nowrap;
+}
+
+.payment-result .summary-row span:last-child {
+  text-align: right;
+}
+
+.payment-footer .btn {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.kitchen-closed-note {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--butter-yellow);
+  text-align: center;
+}
+
 /* Error States */
 .input-error {
   border-color: #dc2626 !important;
@@ -166,51 +233,6 @@
 .status-info {
   color: #1976d2;
   font-weight: 500;
-}
-
-/* Delivery Time Options */
-.delivery-time-options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.time-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1.25rem 1rem;
-  border: 2px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  background-color: white;
-  cursor: pointer;
-  transition: var(--transition-smooth);
-}
-
-.time-option:hover {
-  border-color: var(--olive-accent);
-  background-color: rgba(160, 142, 87, 0.05);
-}
-
-.time-option.active {
-  border-color: var(--olive-accent);
-  background-color: rgba(160, 142, 87, 0.1);
-}
-
-.time-icon {
-  font-size: 1.75rem;
-}
-
-.time-label {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text-dark);
-}
-
-.time-window {
-  font-size: 0.85rem;
-  color: var(--text-muted);
 }
 
 /* Delivery Window Card */
@@ -529,13 +551,7 @@
     font-size: 1.4rem;
   }
 
-  .delivery-time-options {
-    grid-template-columns: 1fr;
-  }
 
-  .time-option {
-    padding: 1rem 0.75rem;
-  }
 
   .delivery-window-card {
     padding: 1rem;

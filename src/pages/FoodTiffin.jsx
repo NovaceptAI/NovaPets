@@ -78,7 +78,7 @@ function FoodTiffin() {
           {/* Info Banner */}
           <div className="info-banner">
             <p>
-              🏠 <strong>Both options:</strong> Same fresh ingredients, same home-cooked quality, same-day delivery
+              🏠 <strong>Both options:</strong> Same fresh ingredients, same home-cooked quality, delivered across Delhi within 2 hours
             </p>
           </div>
         </div>

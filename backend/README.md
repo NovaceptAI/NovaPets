@@ -1,6 +1,6 @@
 # NovaPets Backend
 
-Phase 1 backend foundation for the Razorpay payment flow.
+Prices orders and takes online payments for novapets.in.
 
 ## Includes
 - Flask app factory
@@ -8,8 +8,8 @@ Phase 1 backend foundation for the Razorpay payment flow.
 - Postgres-ready SQLAlchemy configuration
 - Flask-Migrate wiring
 - Health endpoint at `/api/health`
-- Phase 2 data models for customers, addresses, orders, order items, and payments
-- Phase 3 backend business rules for cart normalization, promo logic, pincode validation, delivery fee calculation, and checkout summary validation
+- Data models for customers, addresses, orders, order items, and payments
+- Business rules for pricing, pincodes, opening hours and delivery fees
 
 ## Quick start
 1. Create a virtual environment.
@@ -38,65 +38,36 @@ cd backend
 flask --app wsgi:app init-db
 ```
 
-## Useful API endpoints so far
+## API
 - `GET /api/health`
-- `POST /api/checkout/summary`
-- `POST /api/orders/create`
-- `POST /api/orders/create-draft`
-- `POST /api/payments/verify`
+- `POST /api/checkout/summary`: price a cart, saves nothing
+- `GET /api/payments/config`: whether online payment is on
+- `POST /api/orders/create`: save an order and open a Razorpay order for it
+- `POST /api/payments/check`: ask Razorpay whether an order is paid
+- `POST /api/payments/webhook`: notices from Razorpay
 
-Example validation payload:
+Errors are always JSON: `{"error": "..."}`.
 
-```json
-{
-  "cartItems": [
-    {
-      "displayName": "Classic Chicken & Rice Bowl",
-      "menuItem": true,
-      "size": "XS",
-      "price": 55,
-      "quantity": 1,
-      "macros": {
-        "protein_g": 18
-      }
-    }
-  ],
-  "pincode": "110016",
-  "deliveryTime": "lunch"
-}
+## Online payment
+The order form in `src/components/OrderModal.jsx` uses these through `src/utils/onlinePayment.js`.
+
+1. The order is priced and saved here, then created at Razorpay. The price in the request is ignored, and the order is refused if the total differs from what the form showed or the kitchen is closed (orders are taken 8 AM to 8 PM).
+2. The customer pays in Razorpay's window.
+3. The order becomes `paid` when the browser check or the webhook confirms it, whichever comes first.
+
+A payment that clears more than 15 minutes late is refunded by Razorpay, because the customer may have given up on the meal.
+
+The Razorpay account is shared with other sites. Each payment carries `site: novapets.in` in its notes, and webhooks for other sites are ignored.
+
+### Turning it on
+1. In the Razorpay dashboard, create keys and put them in `backend/.env`. Never commit them.
+2. Under Developers, Webhooks, add `https://novapets.in/api/payments/webhook` with the events `payment.captured`, `payment.failed`, `order.paid` and `refund.processed`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`. Test and live mode each need their own webhook.
+3. Restart the service: `sudo systemctl restart novapets-backend`.
+
+With test keys, customers still see WhatsApp only. Open `https://novapets.in/?testpay=1` to try a payment in that browser tab.
+
+## Tests
+```bash
+cd backend
+python -m unittest
 ```
-
-Example create-order payload:
-
-```json
-{
-  "customer": {
-    "name": "Aarav Sharma",
-    "phone": "9876543210",
-    "address": "House 12, Green Park, New Delhi",
-    "pincode": "110016"
-  },
-  "deliveryTime": "lunch",
-  "cartItems": [
-    {
-      "displayName": "Classic Chicken & Rice Bowl",
-      "menuItem": true,
-      "size": "XS",
-      "price": 55,
-      "quantity": 1,
-      "macros": {
-        "protein_g": 18
-      }
-    }
-  ]
-}
-```
-
-Notes:
-- `POST /api/orders/create` now creates a Razorpay order and a pending payment record.
-- If Razorpay keys are not configured in `backend/.env`, it returns a `503` configuration error.
-- `POST /api/orders/create-draft` keeps the earlier non-payment draft flow available for development/debugging.
-
-## Notes
-- Rotate the previously shared Razorpay secret before using production credentials.
-- Nginx should proxy `/api` to the Gunicorn service in the next phase.

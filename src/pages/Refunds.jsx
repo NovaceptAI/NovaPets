@@ -8,11 +8,11 @@ const SECTIONS = [
     title: 'Fresh food',
     body: (
       <>
-        <p>We cook each meal for your order, on the day you get it.</p>
+        <p>We cook each meal for your order and deliver it within 2 hours.</p>
         <ul>
-          <li><strong>Cancelling:</strong> message us at least 3 hours before your delivery window starts for a full refund. After that we have started your order, so we can&rsquo;t cancel it.</li>
+          <li><strong>Cancelling:</strong> message us within 15 minutes of ordering for a full refund. After that we have started your order, so we can&rsquo;t cancel it.</li>
           <li><strong>Something is wrong:</strong> if a meal is spoiled, spilled, missing or not what you ordered, send us a photo the same day. You can choose a new meal or a full refund for it.</li>
-          <li><strong>We&rsquo;re late:</strong> if your order hasn&rsquo;t come by the end of its delivery window, you can still take it or cancel it for a full refund.</li>
+          <li><strong>We&rsquo;re late:</strong> if your order hasn&rsquo;t come within 2 hours, you can still take it or cancel it for a full refund.</li>
           <li><strong>Your pet won&rsquo;t eat it:</strong> we can&rsquo;t refund a meal for this, but tell us and we&rsquo;ll help you pick a better one.</li>
         </ul>
       </>

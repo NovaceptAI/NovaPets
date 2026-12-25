@@ -5,7 +5,8 @@ import { whatsappLink } from '../data/contact';
 import { PRICES, STYLES } from '../data/portraits';
 import { ITEMS } from '../data/shop';
 import { loadCartWithExpiry, saveCartWithExpiry } from '../utils/cartStorage';
-import { getDeliveryWindow } from '../utils/foodCalculations';
+import { DELIVERY_PROMISE, OPENING_HOURS } from '../data/delivery';
+import { checkPincode } from '../utils/foodCalculations';
 import {
   CART_KEY,
   CATEGORIES,
@@ -31,14 +32,13 @@ const KITCHEN = [
 ];
 
 function describeDelivery(pincode) {
-  const lunch = getDeliveryWindow(pincode, 'lunch');
-  if (!lunch.isValid) {
-    return { ok: false, text: 'We deliver food only in Delhi for now. You can order portraits, videos and digital cards from anywhere in India.' };
+  const area = checkPincode(pincode);
+  if (!area.isValid) {
+    return 'We deliver food only in Delhi for now. You can order portraits, videos and digital cards from anywhere in India.';
   }
 
-  const dinner = getDeliveryWindow(pincode, 'dinner');
-  const fee = lunch.isSouthDelhi ? 'Free delivery from \u20b9100.' : 'Free delivery from \u20b9500.';
-  return { ok: true, text: `Yes, we deliver there. Lunch ${lunch.window}, dinner ${dinner.window}. ${fee}` };
+  const fee = area.isSouthDelhi ? 'Free delivery from \u20b9100.' : 'Free delivery from \u20b9500.';
+  return `Yes, we deliver there ${DELIVERY_PROMISE}. Order from ${OPENING_HOURS}. ${fee}`;
 }
 
 function Landing() {
@@ -68,7 +68,7 @@ function Landing() {
       <section className="np-hero">
         <div className="np-wrap np-hero-grid">
           <div className="np-hero-text">
-            <h1>Everything your pet loves, starting with dinner</h1>
+            <h1>Everything your pet loves, starting with fresh food</h1>
             <p>
               Fresh bowls cooked in South Delhi. Portraits, cards and <span className="np-nb">T-shirts</span> with their face on them.
               And a hand when you need one.
@@ -123,7 +123,7 @@ function Landing() {
                 value={pincode}
                 onChange={(event) => setPincode(event.target.value.replace(/\D/g, ''))}
               />
-              <p className="np-pin-answer" role="status">{delivery ? delivery.text : 'We cook and deliver across Delhi.'}</p>
+              <p className="np-pin-answer" role="status">{delivery || `We deliver across Delhi ${DELIVERY_PROMISE}, ${OPENING_HOURS}.`}</p>
 
               <button type="submit" className="np-go">{name ? `See ${name}\u2019s bowls` : 'See the bowls'}</button>
             </form>
@@ -134,7 +134,7 @@ function Landing() {
       <section className="np-food" id="bowls">
         <div className="np-wrap">
           <div className="np-head">
-            <h2>{name ? `What\u2019s ${name} having?` : 'What\u2019s for dinner?'}</h2>
+            <h2>{name ? `What\u2019s ${name} having?` : 'What\u2019s on the menu?'}</h2>
             <input
               id="np-search"
               type="search"

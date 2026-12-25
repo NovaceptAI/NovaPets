@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import menuData from '../../NOVAPETS_MENU.json';
+import { DELIVERY_PROMISE, OPENING_HOURS } from '../data/delivery';
+import { useKitchenOpen } from '../utils/useKitchenOpen';
 import './Home.css';
 
 const FEATURED_FIXED_ITEM_ID = 'chicken_classic_rice';
@@ -108,28 +110,9 @@ const buildFeaturedMenuItems = (dayKey) => {
 };
 
 function Home() {
-  const [kitchenStatus, setKitchenStatus] = useState('live');
+  const kitchenStatus = useKitchenOpen() ? 'live' : 'closed';
   const featuredMenuItems = buildFeaturedMenuItems(getLocalDayKey());
 
-  // Check kitchen hours (closed 10pm-8am)
-  useEffect(() => {
-    const checkKitchenStatus = () => {
-      const now = new Date();
-      const hour = now.getHours();
-      // Closed between 22:00 (10pm) and 8:00 (8am)
-      if (hour >= 22 || hour < 8) {
-        setKitchenStatus('closed');
-      } else {
-        setKitchenStatus('live');
-      }
-    };
-    
-    checkKitchenStatus();
-    // Check every minute
-    const interval = setInterval(checkKitchenStatus, 60000);
-    
-    return () => clearInterval(interval);
-  }, []);
   useEffect(() => {
     // Ambient layer animation - food items, dogs and cats
     const ambientImages = [
@@ -248,8 +231,8 @@ function Home() {
             <div className="status-scroll">
               <span className="status-message-scroll">
                 {kitchenStatus === 'live' 
-                  ? 'Fresh meals cooking now | 2 hours delivery available'
-                  : 'We cook fresh 8 AM - 10 PM | Place orders for tomorrow'
+                  ? `Fresh meals cooking now | Delivered across Delhi ${DELIVERY_PROMISE}`
+                  : `We take orders from ${OPENING_HOURS} | Delivered across Delhi ${DELIVERY_PROMISE}`
                 }
               </span>
             </div>
@@ -487,8 +470,8 @@ function Home() {
 
             <div className="flow-step">
               <div className="flow-number">2</div>
-              <h4>Choose delivery time</h4>
-              <p>Lunch or dinner slots</p>
+              <h4>Tell us where</h4>
+              <p>Anywhere in Delhi, {DELIVERY_PROMISE}</p>
             </div>
 
             <div className="flow-step">
@@ -505,7 +488,7 @@ function Home() {
           </div>
 
           <p className="flow-note text-center">
-            Fresh food. Same-day cooking. Limited slots.
+            Fresh food, cooked for your order.
           </p>
         </div>
       </section>
