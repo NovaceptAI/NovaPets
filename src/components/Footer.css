@@ -101,6 +101,29 @@
   color: rgba(255, 255, 255, 0.4);
 }
 
+.footer-bottom p {
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 0;
+}
+
+.footer-policies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.footer-policies a {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.footer-policies a:hover {
+  color: var(--pastel-mustard);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .footer-grid {

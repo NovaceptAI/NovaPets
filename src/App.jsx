@@ -18,6 +18,9 @@ const NovaPetsMenu = lazy(() => import('./pages/NovaPetsMenu'));
 const MakeYourMealPage = lazy(() => import('./pages/MakeYourMealPage'));
 const Help = lazy(() => import('./pages/Help'));
 const Contact = lazy(() => import('./pages/Contact'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Refunds = lazy(() => import('./pages/Refunds'));
 
 // Open each page at the top instead of keeping the last page's scroll position
 function ScrollToTop() {
@@ -51,6 +54,9 @@ function App() {
               <Route path="/make-your-meal" element={<MakeYourMealPage />} />
               <Route path="/help" element={<Help />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/privacy-policy" element={<Privacy />} />
+              <Route path="/refund-policy" element={<Refunds />} />
             </Routes>
           </Suspense>
         </main>

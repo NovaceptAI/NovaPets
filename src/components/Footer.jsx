@@ -64,6 +64,12 @@ function Footer() {
         </div>
 
         <div className="footer-bottom">
+          <ul className="footer-policies">
+            <li><Link to="/terms">Terms</Link></li>
+            <li><Link to="/privacy-policy">Privacy</Link></li>
+            <li><Link to="/refund-policy">Cancellations and refunds</Link></li>
+            <li><Link to="/terms#delivery">Delivery</Link></li>
+          </ul>
           <p>&copy; {new Date().getFullYear()} NovaPets. All rights reserved.</p>
         </div>
       </div>
