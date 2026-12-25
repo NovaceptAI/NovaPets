@@ -42,7 +42,7 @@ function Footer() {
               <li>
                 <a href="mailto:admin@novapets.in">📧 admin@novapets.in</a>
               </li>
-              <li>📍 Lajpat Nagar 3, South Delhi</li>
+              <li>📍 Alaknanda, South Delhi</li>
             </ul>
           </div>
 

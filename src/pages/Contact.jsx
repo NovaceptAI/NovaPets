@@ -1,3 +1,4 @@
+import { BUSINESS } from '../data/business';
 import { WHATSAPP_NUMBER, whatsappLink } from '../data/contact';
 import './Contact.css';
 
@@ -60,11 +61,10 @@ function Contact() {
                 <div className="method-icon">📍</div>
                 <h3>Location</h3>
                 <p>
-                  We operate in South Delhi. For safety and privacy, exact addresses
-                  are shared after initial contact and booking confirmation.
+                  We work from Alaknanda in South Delhi. Please message us before you visit.
                 </p>
                 <p className="location-text">
-                  <strong>Location:</strong> Lajpat Nagar 3, South Delhi<br/>
+                  <strong>Location:</strong> {BUSINESS.address}<br/>
                   <strong>Delivery Area:</strong> Delhi
                 </p>
               </div>
