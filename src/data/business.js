@@ -2,9 +2,9 @@
 // Indian e-commerce rules ask for the legal name, full address and a named person for complaints.
 // Blank lines are left off the pages, so fill them in before taking online payments.
 export const BUSINESS = {
-  legalName: '', // the name on the PAN and the Razorpay account
-  address: 'Lajpat Nagar 3, South Delhi', // the full postal address, with the pincode
-  complaintsName: '', // the person who handles complaints
+  legalName: 'Novneet Patnaik', // the name on the PAN and the Razorpay account
+  address: '32 Mandakini Apartment, Alaknanda, Delhi 110019', // the full postal address
+  complaintsName: 'Novneet Patnaik', // the person who handles complaints
   complaintsRole: 'Grievance Officer',
   email: 'admin@novapets.in'
 };
